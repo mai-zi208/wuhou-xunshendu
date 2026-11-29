@@ -1,3 +1,6 @@
+// 舆图页：概览态（全部景点 marker + 历史行程）与路线态（时间轴、路网折线、游览进度、分享卡片）。
+// 路线态数据来自 agent 规划结果（app.globalData.route / 本机 active_route）。
+// 绘制约定：主折线只串景点，餐点单独用「餐」标记；直连折线先画出，再由 utils/path.js 异步替换为路网折线。
 const app = getApp();
 const spots = require("../../data/spots").spots;
 const coords = require("../../utils/coords");

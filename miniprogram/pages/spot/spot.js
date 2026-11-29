@@ -1,3 +1,6 @@
+// 景点详情页：头图、「朕说 / 史载 / 游园」三 tab、朕述播放、收藏、上下站与「我的感想」。
+// 数据来源：data/spots.js + 三卷故事（武则天卷 / 通史卷 / 掌故补卷）+ 本机沿路新景（utils/dyn.js）。
+// 故事合并顺序：武则天卷 → 通史卷 → 掌故补卷 → 沿路新景；沿路新景无音频，隐藏播放按钮。
 const app = getApp();
 const spots = require("../../data/spots").spots;
 const wzt = require("../../data/stories-wzt").spots;
@@ -113,6 +116,7 @@ Page({
       total: stories.length,
       wztCount: ws.length,
       genCount: gs.length + es.length + ds.length,
+      // 仅正式卷故事有配音，沿路新景不计入
       hasAudio: !!(ws.length || gs.length || es.length),
       stories,
       nearby: spot ? nearbyOf(spot) : [],

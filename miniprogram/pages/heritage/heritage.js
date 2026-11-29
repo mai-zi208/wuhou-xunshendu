@@ -1,3 +1,6 @@
+// 风物页：25 项洛阳风物（非遗技艺 / 河洛典故 / 镇馆之宝 / 风物民俗）。
+// 支持分类筛选、条目展开、朕述播放；从首页卡片带 ?id= 进入时自动展开并滚动到对应条目。
+// 数据来源：data/heritage.js；related 中的景点 id 用 data/spots.js 反查名称。
 const heritage = require("../../data/heritage");
 const spots = require("../../data/spots").spots;
 const image = require("../../utils/image");
@@ -6,6 +9,7 @@ const voice = require("../../utils/voice");
 const ID_BY_NAME = {};
 spots.forEach((s) => (ID_BY_NAME[s.id] = s.name));
 
+// 分类选项：首项「全部」+ 数据 meta 中的四类
 const CATS = ["全部"].concat(heritage.meta.categories || []);
 
 Page({

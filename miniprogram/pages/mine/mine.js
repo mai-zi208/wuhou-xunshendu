@@ -1,3 +1,6 @@
+// 我的：统一收藏（景点 / 美食 / 沿路新景）、本机大模型配置、隐私说明入口。
+// 收藏统一存 fav_spots；旧版美食收藏 fav_foods 在 onShow 时并入后删除。
+// 模型配置只存本机 Storage，三项（baseUrl / apiKey / model）齐全才生效。
 const app = getApp();
 const dyn = require("../../utils/dyn");
 const spots = require("../../data/spots").spots;

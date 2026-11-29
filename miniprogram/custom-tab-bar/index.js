@@ -1,3 +1,5 @@
+// 自定义 tabBar：三个入口（曌 / 舆 / 朕）。原生 tabBar 无法定制字形与配色，故 app.json 设 custom: true。
+// selected 由各 tab 页在 onShow 中写入；底部安全区高度取 app.globalData.safeBottom。
 Component({
   data: {
     selected: 0,
