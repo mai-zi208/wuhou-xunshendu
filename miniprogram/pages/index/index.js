@@ -9,6 +9,7 @@ const gen = require("../../data/stories-general").spots;
 const extra = require("../../data/stories-extra").spots;
 const foods = require("../../data/food").foods;
 const heritage = require("../../data/heritage");
+const dyn = require("../../utils/dyn");
 
 // 线性轮播：卡片宽度与间距（rpx），用于把滚动距离换算成当前索引
 const CARD_W = 220;
@@ -34,11 +35,11 @@ const foodList = foods.map((f) => ({
   img: image.food(f)
 }));
 
-// 三卷合计掌故数
+// 三卷合计掌故数（含沿路新景）
 function totalStories() {
   let n = 0;
   [wzt, gen, extra].forEach((vol) => vol.forEach((g) => (n += (g.stories || []).length)));
-  return n;
+  return n + dyn.countStories();
 }
 
 // 最近观看：景点与美食掌故页的浏览记录
@@ -50,7 +51,7 @@ function buildRecent() {
         const f = foods.find((x) => x.id === r.id);
         cover = f ? image.food(f) : image.peony();
       } else {
-        const s = spots.find((x) => x.id === r.id);
+        const s = spots.find((x) => x.id === r.id) || dyn.byId(r.id);
         cover = s ? image.spot(s) : image.peony();
       }
     }
@@ -108,23 +109,38 @@ Page({
     this.syncThemes();
     this.setData({
       heroImg: image.hero(),
-      totalStories: totalStories(),
-      railItems: spots.map((s) => ({
-        id: s.id,
-        name: s.name,
-        must_see: !!s.must_see,
-        img: image.spot(s)
-      })),
       "--safe-top": app.globalData.safeTop + "px",
       "--safe-bottom": app.globalData.safeBottom + "px"
     });
+    this.syncSpots();
   },
   onShow() {
     const bar = typeof this.getTabBar === "function" && this.getTabBar();
     if (bar) bar.setData({ selected: 0 });
-    // 从景点/美食页返回时刷新最近观看
+    // 从景点/美食页返回时刷新最近观看；沿路新景也要补进「神都景点」
     this.setData({ netOk: app.globalData.netOk });
+    this.syncSpots();
     this.syncRecent();
+  },
+  // 基础景点 + 沿路新景：首页轮播与统计都以合并后的为准
+  syncSpots() {
+    const list = spots.concat(dyn.spots());
+    let activeIdx = this.data.activeIdx;
+    const hit = list.findIndex((s) => s.id === this.data.activeId);
+    if (hit >= 0) activeIdx = hit;
+    else if (!list[activeIdx]) activeIdx = 0;
+    this.setData({
+      spots: list,
+      totalStories: totalStories(),
+      activeIdx: activeIdx,
+      activeId: list.length ? list[activeIdx].id : "",
+      railItems: list.map((s) => ({
+        id: s.id,
+        name: s.name,
+        must_see: !!s.must_see,
+        img: image.spot(s)
+      }))
+    });
   },
   // 最近观看：最多取 5 条排成手风琴，默认展开最新一条
   syncRecent() {
@@ -147,13 +163,14 @@ Page({
   },
   /* 线性轮播：滚动时把最靠近左侧的卡片标为当前景点 */
   onRailScroll(e) {
-    if (!this._unit || !spots.length) return;
+    const list = this.data.spots || [];
+    if (!this._unit || !list.length) return;
     const now = Date.now();
     if (now - (this._railTs || 0) < 80) return;
     this._railTs = now;
-    const i = Math.max(0, Math.min(spots.length - 1, Math.round(e.detail.scrollLeft / this._unit)));
+    const i = Math.max(0, Math.min(list.length - 1, Math.round(e.detail.scrollLeft / this._unit)));
     if (i === this.data.activeIdx) return;
-    this.setData({ activeIdx: i, activeId: spots[i].id });
+    this.setData({ activeIdx: i, activeId: list[i].id });
   },
   // WXML 不支持函数调用，选中态在 JS 里预计算
   syncThemes() {
@@ -173,6 +190,15 @@ Page({
   },
   goSpot(e) {
     wx.navigateTo({ url: "/pages/spot/spot?id=" + e.currentTarget.dataset.id });
+  },
+  imgError(e) {
+    const kind = e.currentTarget.dataset.kind;
+    const i = +e.currentTarget.dataset.i;
+    if (kind === "recent" && this.data.recentGallery[i]) {
+      this.setData({ ["recentGallery[" + i + "].img"]: image.peony() });
+    } else if (kind === "spot" && this.data.railItems[i]) {
+      this.setData({ ["railItems[" + i + "].img"]: image.peony() });
+    }
   },
   goFood(e) {
     wx.navigateTo({ url: "/pages/food/food?id=" + e.currentTarget.dataset.id });
@@ -211,10 +237,11 @@ Page({
       days: this.data.dayOpts[this.data.dayIdx],
       themes: this.data.themes
     };
-    const done = (route, offline, reason, detail) => {
+    const done = (route, offline, reason, detail, activeOnly) => {
       wx.hideLoading();
       app.globalData.route = route;
-      agent.saveRoute(route); // 保存当前路线并写入历史，舆图页可再次打开
+      // 先出图时只写当前路线；补景完成后统一写历史，避免同一趟留两条
+      agent.saveRoute(route, { activeOnly: !!activeOnly });
       this.setData({ planning: false });
       const goMap = () => {
         wx.switchTab({
@@ -256,33 +283,77 @@ Page({
       goMap();
     };
     const run = (opts, cont) => {
+      const tipFallback = () => {
+        if (!opts.locationFallback) return;
+        wx.showToast({ title: "未获取定位，已按洛阳站起算", icon: "none", duration: 2500 });
+      };
       wx.showLoading({ title: cont ? "接着原路线拟旨…" : "武后正在翻阅舆图…" });
-      agent.planRoute(opts, (err, route, offline, reason, detail) => done(route, offline, reason, detail));
+      agent.planRoute(opts, (err, route, offline, reason, detail) => {
+        if (offline || !route) {
+          done(route, offline, reason, detail);
+          tipFallback();
+          return;
+        }
+        // 先出图，再后台补景；补完刷新当前舆图
+        done(route, false, "", "", true);
+        tipFallback();
+        agent.enrichRoute(route, { days: opts.days, themes: opts.themes }, (e2, r2, added, why) => {
+          const names = added || [];
+          if (names.length) {
+            r2.wzt_message = (r2.wzt_message || "") + " 路上朕还替你添了" + names.length + "处新景，顺路一观。";
+          }
+          // 用户已经切到别的路线/历史时，不覆盖当前舆图
+          if (app.globalData.route !== route) return;
+          agent.saveRoute(r2);
+          app.globalData.route = r2;
+          const pages = getCurrentPages();
+          const top = pages[pages.length - 1];
+          if (top && top.route === "pages/map/map" && typeof top.refreshRoute === "function") {
+            top.refreshRoute(r2, names);
+          }
+          if (names.length) {
+            wx.showToast({ title: "沿路新增：" + names.join("、"), icon: "none", duration: 3000 });
+          }
+        });
+      });
     };
-    // 未同意隐私说明：不读位置，直接离线简版
+    // 定位失败或未同意隐私：退回洛阳站锚点，至少保证首站有锚定
+    const FALLBACK_LOC = { latitude: 34.6838, longitude: 112.4345 };
+    const planAt = (loc, fallback) => {
+      if (!fallback) app.globalData.location = loc;
+      const active = app.globalData.route || agent.restoreActive();
+      // 兜底起点不参与续游判断，避免把“洛阳站”误当成就在原路线旁
+      const cont = fallback ? null : agent.continueContext(active, loc);
+      const opts = Object.assign({}, base, { location: loc });
+      if (fallback) {
+        opts.locationFallback = true;
+        opts.locationLabel = "洛阳站";
+      }
+      if (cont) {
+        opts.baseRoute = cont.baseRoute;
+        opts.visited = cont.visited;
+        opts.currentSpot = cont.currentSpot;
+        opts.continueMode = true;
+      }
+      run(opts, cont);
+    };
+
     let agreed = false;
     try { agreed = !!wx.getStorageSync("privacy_agreed"); } catch (e) {}
     if (!agreed) {
-      run(base, null);
+      planAt(FALLBACK_LOC, true);
       return;
     }
     wx.getLocation({
       type: "gcj02",
-      success: (loc) => {
-        app.globalData.location = loc;
-        // 有未完成的路线且当前就在路线附近时，进入续游模式
-        const active = app.globalData.route || agent.restoreActive();
-        const cont = agent.continueContext(active, loc);
-        const opts = Object.assign({}, base, { location: loc });
-        if (cont) {
-          opts.baseRoute = cont.baseRoute;
-          opts.visited = cont.visited;
-          opts.currentSpot = cont.currentSpot;
-          opts.continueMode = true;
-        }
-        run(opts, cont);
-      },
-      fail: () => run(base, null)
+      success: (loc) => planAt(loc, false),
+      fail: (e) => {
+        const msg = e && e.errno === 112
+          ? "隐私协议未声明 getLocation，请在小程序后台更新「用户隐私保护指引」"
+          : (e && e.errMsg) || e;
+        console.warn("[loc] getLocation failed", msg, e);
+        planAt(FALLBACK_LOC, true);
+      }
     });
   }
 });

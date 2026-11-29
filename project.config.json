@@ -9,6 +9,7 @@
     "postcss": true,
     "minified": true,
     "urlCheck": false,
+    "ignoreDevUnusedFiles": false,
     "compileWorklet": false,
     "uglifyFileName": false,
     "uploadWithSourceMap": true,
@@ -25,7 +26,8 @@
       "ignore": [],
       "disablePlugins": [],
       "outputPath": ""
-    }
+    },
+    "ignoreUploadUnusedFiles": true
   },
   "libVersion": "3.5.0",
   "simulatorPluginLibVersion": {},

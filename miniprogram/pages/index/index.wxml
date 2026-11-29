@@ -38,7 +38,7 @@
   <view wx:for="{{recentGallery}}" wx:key="key"
     class="g-item {{item.active ? 'on' : ''}}" style="width:{{item.w}}rpx"
     data-i="{{index}}" data-kind="{{item.kind}}" data-id="{{item.id}}" bindtap="onGalleryTap">
-    <image class="g-img" src="{{item.img}}" mode="aspectFill"></image>
+    <image class="g-img" src="{{item.img}}" mode="aspectFill" binderror="imgError" data-kind="recent" data-i="{{index}}"></image>
     <view class="g-shade"></view>
     <view wx:if="{{item.active}}" class="g-bd">
       <text class="g-kind">{{item.kind === 'food' ? '食话' : '掌故'}}</text>
@@ -83,7 +83,7 @@
   <view wx:for="{{railItems}}" wx:key="id"
     class="rail-card {{item.id === activeId ? 'front' : ''}}"
     data-id="{{item.id}}" bindtap="goSpot">
-    <image class="wc-img" src="{{item.img}}" mode="aspectFill" lazy-load></image>
+    <image class="wc-img" src="{{item.img}}" mode="aspectFill" lazy-load binderror="imgError" data-kind="spot" data-i="{{index}}"></image>
     <view class="wc-nm serif">{{item.name}}</view>
   </view>
 </scroll-view>
