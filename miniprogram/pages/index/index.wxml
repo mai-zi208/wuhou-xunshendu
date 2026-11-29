@@ -1,0 +1,99 @@
+<view wx:if="{{!netOk}}" class="netbar">当前离线 · 拟旨将用离线简版</view>
+<view class="hero">
+  <image class="bg" src="{{heroImg}}" mode="aspectFill"></image>
+  <view class="hero-mask"></view>
+  <view class="txt">
+    <view class="k">以朕之名 · 游你之洛阳</view>
+    <view class="t serif">武后巡<text class="g">神都</text></view>
+    <view class="s">{{spots.length}} 处景点 · {{totalStories}} 段掌故 · 朕一路讲给你听</view>
+
+    <!-- 天数与主题：直接收进顶部卡片 -->
+    <view class="chips">
+      <view wx:for="{{dayOpts}}" wx:key="*this"
+        class="chip {{dayIdx === index ? 'on' : ''}}" data-i="{{index}}" bindtap="pickDay">{{item}}</view>
+      <view wx:for="{{themeList}}" wx:key="t"
+        class="chip hot {{item.on ? 'on' : ''}}" data-t="{{item.t}}" bindtap="toggleTheme">{{item.t}}</view>
+    </view>
+
+    <!-- 规划入口：卡片内的主按钮（移动边框） -->
+    <view class="cta {{planning ? 'busy' : ''}}" bindtap="onPlan">
+      <view class="go">
+        <view class="go-border"></view>
+        <view class="go-in">
+          <view class="go-txt">
+            <view class="t serif">{{planning ? '武后正在翻阅舆图…' : '为我规划行程'}}</view>
+            <view class="s">{{planning ? '按你的位置与偏好当场拟旨' : '读取当前位置 · 武后当场拟旨'}}</view>
+          </view>
+          <view class="pin serif">{{planning ? '…' : '引'}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<view class="quote serif">“洛州山水，朕替你看着。<text class="hl">想去哪儿，说一声，朕为你引路。</text>”</view>
+
+<view class="sec serif">最近观看<text class="more">共 {{recent.length}} 条 · 点卡片展开</text></view>
+<view wx:if="{{recent.length}}" class="gallery">
+  <view wx:for="{{recentGallery}}" wx:key="key"
+    class="g-item {{item.active ? 'on' : ''}}" style="width:{{item.w}}rpx"
+    data-i="{{index}}" data-kind="{{item.kind}}" data-id="{{item.id}}" bindtap="onGalleryTap">
+    <image class="g-img" src="{{item.img}}" mode="aspectFill"></image>
+    <view class="g-shade"></view>
+    <view wx:if="{{item.active}}" class="g-bd">
+      <text class="g-kind">{{item.kind === 'food' ? '食话' : '掌故'}}</text>
+      <view class="g-title serif">{{item.title}}</view>
+      <view class="g-meta">{{item.name}} · {{item.meta}}</view>
+      <view class="g-go">看详情 ›</view>
+    </view>
+    <view wx:else class="g-v serif">{{item.name}}</view>
+  </view>
+</view>
+<view wx:else class="recent-empty">还没有看过掌故。点下面的景点，或去「神都味道」，朕讲给你听。</view>
+
+<view class="sec serif">洛阳风物志<text class="more" bindtap="goHeritage">共 {{heritageTotal}} 条 · 全部 ›</text></view>
+<scroll-view class="hrail" scroll-x>
+  <view wx:for="{{heritageTop}}" wx:key="id" class="hcard" data-id="{{item.id}}" bindtap="goHeritage">
+    <image class="h-img" src="{{item.img}}" mode="aspectFill" lazy-load></image>
+    <view class="h-in">
+      <view class="h-cat">{{item.category}}</view>
+      <view class="h-t serif">{{item.title}}</view>
+      <view class="h-s">{{item.subtitle}}</view>
+      <view class="h-go">展开掌故 ›</view>
+    </view>
+  </view>
+</scroll-view>
+
+<view class="sec serif">神都味道<text class="more">共 {{foods.length}} 味</text></view>
+<scroll-view class="frail" scroll-x>
+  <view wx:for="{{foods}}" wx:key="id" class="fcard" data-id="{{item.id}}" bindtap="goFood">
+    <view class="f-img"><image src="{{item.img}}" mode="aspectFill"></image></view>
+    <view class="f-top">
+      <text class="f-type">{{item.type}}</text>
+      <text wx:if="{{item.must_eat}}" class="f-must">必吃</text>
+    </view>
+    <view class="f-nm serif">{{item.name}}</view>
+    <view class="f-ds">{{item.district}} · 人均 ¥{{item.avg_price}}</view>
+    <view class="f-go">看食话 ›</view>
+  </view>
+</scroll-view>
+
+<view class="sec serif">神都景点<text class="more">共 {{spots.length}} 处 · 左右滑动</text></view>
+<scroll-view class="rail" scroll-x bindscroll="onRailScroll">
+  <view wx:for="{{railItems}}" wx:key="id"
+    class="rail-card {{item.id === activeId ? 'front' : ''}}"
+    data-id="{{item.id}}" bindtap="goSpot">
+    <image class="wc-img" src="{{item.img}}" mode="aspectFill" lazy-load></image>
+    <view class="wc-nm serif">{{item.name}}</view>
+  </view>
+</scroll-view>
+<view class="wheel-info" bindtap="goSpot" data-id="{{activeId}}">
+  <view class="wi-top">
+    <text class="wi-nm serif">{{spots[activeIdx].name}}</text>
+    <text wx:if="{{spots[activeIdx].must_see}}" class="must">必去</text>
+    <text class="wi-go">看详情 ›</text>
+  </view>
+  <view class="wi-ds">{{spots[activeIdx].district}} · {{spots[activeIdx].category}} · {{spots[activeIdx].visit.suggested_duration}}</view>
+</view>
+<view style="height:calc(160rpx + var(--safe-bottom))"></view>
+<privacy />

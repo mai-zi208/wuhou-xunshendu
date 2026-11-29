@@ -1,0 +1,6 @@
+<view class="card">
+  <view class="t3 serif">用户隐私保护说明</view>
+  <view class="body">{{text}}</view>
+  <view class="copy" bindtap="copyAll">复制全文</view>
+</view>
+<view style="height:calc(60rpx + var(--safe-bottom))"></view>

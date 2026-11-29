@@ -1,0 +1,43 @@
+<view wx:if="{{!netOk}}" class="netbar">当前离线 · 拟旨将用离线简版</view>
+<view class="hero">
+  <view class="nm serif">朕</view>
+  <view class="sub">武后巡神都 · 内测版</view>
+</view>
+
+<view class="sec serif">我的景点<text class="more">{{favs.length}} 项</text></view>
+<view wx:if="{{!favs.length}}" class="empty">还没有收藏。去景点或美食页点爱心，朕替你记着。</view>
+<view wx:for="{{favs}}" wx:key="id" class="card fav" data-id="{{item.id}}" data-kind="{{item.kind}}" bindtap="goFav">
+  <view class="l">
+    <view class="nm serif">{{item.name}}<text wx:if="{{item.kind === 'food'}}" class="fav-tag">美食</text></view>
+    <view class="ds">{{item.meta}}</view>
+  </view>
+  <view class="rm" data-id="{{item.id}}" catchtap="unfav">移出</view>
+</view>
+
+<view class="sec serif">智能体配置<text class="more">{{llmOn ? '已启用' : '未配置'}}</text></view>
+<view class="card">
+  <view class="cfg-tip">填你自己的大模型服务（OpenAI 兼容），拟旨时优先使用；密钥只存在你这台手机，不上传。</view>
+  <view class="cfg-row">
+    <text class="cfg-k">接口</text>
+    <input class="cfg-in" value="{{llm.baseUrl}}" data-k="baseUrl" bindinput="onLlmInput"
+      placeholder="https://ark.cn-beijing.volces.com/api/v3" />
+  </view>
+  <view class="cfg-row">
+    <text class="cfg-k">密钥</text>
+    <input class="cfg-in" value="{{llm.apiKey}}" data-k="apiKey" bindinput="onLlmInput" password placeholder="你的 API Key" />
+  </view>
+  <view class="cfg-row">
+    <text class="cfg-k">模型</text>
+    <input class="cfg-in" value="{{llm.model}}" data-k="model" bindinput="onLlmInput" placeholder="如 doubao-1-5-pro-32k" />
+  </view>
+  <view class="cfg-btns">
+    <view class="cfg-save" bindtap="saveLlm">保存</view>
+    <view class="cfg-clear" bindtap="clearLlm">清除</view>
+  </view>
+</view>
+
+<view class="card" bindtap="about"><view class="li">关于本小程序</view></view>
+<view class="card" bindtap="openPrivacy"><view class="li">隐私保护说明</view></view>
+<view class="card" bindtap="openSources"><view class="li">内容出处与可信度</view></view>
+<view style="height:calc(160rpx + var(--safe-bottom))"></view>
+<privacy />

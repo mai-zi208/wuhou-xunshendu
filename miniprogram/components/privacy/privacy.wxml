@@ -1,0 +1,17 @@
+<view wx:if="{{show}}" class="p-mask">
+  <view class="p-box">
+    <view class="p-t serif">隐私保护说明</view>
+    <view class="p-b">
+      · 位置信息：仅在你点「为我规划行程」时读取，用于当场计算路线，不上传、不存储；拒绝授权仍可用离线简版规划。{"\n"}
+      · 相册（写入）权限：仅在你点「保存到相册」时使用，用于保存分享卡片。{"\n"}
+      · 相册/相机：仅在你撰写「我的感想」时用于选图或拍照，图片只存本机。{"\n"}
+      · 智能体配置：你自填的接口/密钥/模型只存在本机，不上传。{"\n"}
+      · 本小程序无账号、无支付、无广告，不收集其他个人信息。
+    </view>
+    <view class="p-link" bindtap="openPrivacy">查看《用户隐私保护指引》全文 ›</view>
+    <view class="p-btns">
+      <view class="p-deny" bindtap="deny">暂不同意</view>
+      <view class="p-agree" bindtap="agree">同意并继续</view>
+    </view>
+  </view>
+</view>

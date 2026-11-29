@@ -1,0 +1,6 @@
+.t3 { font-size: 32rpx; font-weight: 600; letter-spacing: 4rpx; margin-bottom: 16rpx; }
+.body { font-size: 24rpx; line-height: 2; color: var(--ink2); white-space: pre-line; }
+.copy {
+  margin-top: 24rpx; text-align: center; background: var(--ink); color: var(--paper);
+  border-radius: 20rpx; padding: 18rpx 0; font-size: 26rpx;
+}

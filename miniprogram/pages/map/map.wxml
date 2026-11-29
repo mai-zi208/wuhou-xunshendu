@@ -1,0 +1,122 @@
+<view wx:if="{{!netOk}}" class="netbar">当前离线 · 地图瓦片可能加载不全</view>
+<view class="map-wrap">
+  <map id="map" class="map" style="width:100%;height:{{mapH}}px"
+    latitude="{{latitude}}" longitude="{{longitude}}" scale="{{scale}}"
+    markers="{{markers}}" polyline="{{polyline}}" show-location
+    enable-scroll="{{true}}" enable-zoom="{{true}}" enable-rotate="{{false}}"
+    bindmarkertap="tapMarker"></map>
+
+  <view class="pill serif">{{route ? '第 ' + (dayIndex + 1) + ' 日 · ' + stops.length + ' 站' : '神都舆图 · ' + spotTotal + ' 景点'}}</view>
+
+  <block wx:if="{{route}}">
+    <view class="map-x" bindtap="cancelRoute">✕</view>
+    <view class="map-icons">
+      <button class="map-icon" open-type="share">⤴</button>
+      <view class="map-icon" bindtap="openShare">⤓</view>
+    </view>
+  </block>
+</view>
+
+<view class="sheet">
+  <block wx:if="{{route}}">
+    <view class="grab"></view>
+
+    <view wx:if="{{dayTabs.length > 1}}" class="days">
+      <view wx:for="{{dayTabs}}" wx:key="i"
+        class="day {{item.on ? 'on' : ''}}" data-i="{{item.i}}" bindtap="switchDay">{{item.label}}</view>
+    </view>
+
+    <view wx:if="{{touring}}" class="tourbar">
+      <text class="tb-t serif">游览中 · 第 {{tourNo}}/{{tourNodes.length}} 站</text>
+      <text wx:if="{{tourNo < stops.length}}" class="tb-next" bindtap="nextStop">下一站 ›</text>
+      <text wx:else class="tb-next" bindtap="cancelRoute">结束路线</text>
+    </view>
+
+    <view class="tl">
+      <block wx:for="{{timeline}}" wx:key="key">
+        <view wx:if="{{item.type === 'stop'}}" class="stop-row">
+          <view class="stop">
+            <view class="stop-main" data-id="{{item.spot_id}}" bindtap="tapStop">
+              <view class="time">{{item.arrive}} — {{item.leave}}</view>
+              <view class="nm serif">{{item.no}}. {{item.name}}</view>
+              <view wx:if="{{item.tip}}" class="stop-tip">{{item.tip}}</view>
+              <view wx:if="{{item.storyCount}}" class="storylink" catchtap="tapStory" data-id="{{item.spot_id}}">朕说 · {{item.storyTitle}}</view>
+
+            </view>
+            <view wx:if="{{item.isFirst}}" class="first-acts">
+              <view class="fa pri" catchtap="startTour">开始游览</view>
+              <view class="fa ghost" catchtap="rePlan">重新拟旨</view>
+            </view>
+            <view class="del-icon" data-sid="{{item.spot_id}}" catchtap="deleteStop"></view>
+          </view>
+        </view>
+
+        <view wx:elif="{{item.type === 'meal'}}" class="meal" data-key="{{item.key}}" bindtap="tapMeal">
+          <view class="m-time">{{item.time}}</view>
+          <view class="m-bd">
+            <view class="m-nm serif">{{item.name}}</view>
+            <view class="m-ds">{{item.dishes}}<text wx:if="{{item.avg}}"> · 人均 ¥{{item.avg}}</text></view>
+          </view>
+          <view class="m-tag">看食话 ›</view>
+        </view>
+
+        <view wx:else class="leg">{{item.text}}</view>
+      </block>
+
+      <view class="add-node" bindtap="openAddSpot">
+        <text class="plus">＋</text>
+        <text>添加景点</text>
+      </view>
+    </view>
+
+    <view class="heart">
+      <image class="peony" src="{{peony}}" mode="aspectFill"></image>
+      <view class="k">武 后 心 语</view>
+      <view class="p serif">“{{route.wzt_message}}”<text wx:if="{{route.offline}}" class="off">（离线简版）</text></view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="tip">点圆形景点图，直达掌故；想连成一条路线，回首页让朕拟旨。</view>
+
+    <view class="hist-hd serif" wx:if="{{history.length}}">已拟行程<text class="more">{{history.length}} 条</text></view>
+    <view wx:for="{{history}}" wx:key="key" class="hist-row">
+      <view class="hist" data-i="{{index}}" bindtap="openHistory">
+        <view class="h-bd">
+          <view class="h-t serif">{{item.title}}</view>
+          <view class="h-s">{{item.meta}}</view>
+        </view>
+        <view class="del-icon" data-i="{{index}}" catchtap="delHistory"></view>
+      </view>
+    </view>
+    <view wx:if="{{!history.length}}" class="hist-empty">还没有拟过行程。回首页点「为我规划行程」，朕给你排一条。</view>
+  </block>
+</view>
+<view style="height:calc(160rpx + var(--safe-bottom))"></view>
+
+<!-- 分享卡片画布（离屏）与预览弹层 -->
+<canvas type="2d" id="shareCanvas" class="share-canvas"></canvas>
+<view wx:if="{{showShare}}" class="share-mask" bindtap="closeShare">
+  <view class="share-box" catchtap="noop">
+    <image class="share-img" src="{{shareImg}}" mode="widthFix" show-menu-by-longpress></image>
+    <view class="share-acts">
+      <view class="s-btn pri" bindtap="saveShare">保存到相册</view>
+      <view class="s-btn ghost" bindtap="closeShare">关闭</view>
+    </view>
+    <view class="share-tip">长按图片可转发给朋友</view>
+  </view>
+</view>
+
+<!-- 添加景点弹层 -->
+<view wx:if="{{pickerOpen}}" class="pick-mask" bindtap="closeAddSpot">
+  <view class="pick-box" catchtap="noop">
+    <view class="pick-hd serif">添加景点<text class="pick-x" bindtap="closeAddSpot">×</text></view>
+    <scroll-view class="pick-list" scroll-y>
+      <view wx:for="{{pickerList}}" wx:key="id" class="pick-item" data-id="{{item.id}}" bindtap="addSpot">
+        <text class="pi-nm serif">{{item.name}}</text>
+        <text class="pi-ds">{{item.district}} · {{item.category}}</text>
+      </view>
+      <view wx:if="{{!pickerList.length}}" class="pick-empty">景点都已在路线里了。</view>
+    </scroll-view>
+  </view>
+</view>

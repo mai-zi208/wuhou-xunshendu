@@ -1,0 +1,164 @@
+<block wx:if="{{spot}}">
+  <view class="dhero">
+    <image class="bg" src="{{image}}" mode="aspectFill"></image>
+    <view class="shade"></view>
+    <view class="back" bindtap="back">‹</view>
+    <view class="ttl">
+      <view class="nm-row">
+        <view class="nm serif">{{spot.name}}</view>
+        <view class="nm-icon fav {{fav ? 'on' : ''}}" bindtap="toggleFav">{{fav ? '♥' : '♡'}}</view>
+        <button class="nm-icon share" open-type="share">↗</button>
+      </view>
+      <view class="tags">
+        <text>{{spot.category}}</text>
+        <text>{{spot.district}}</text>
+        <text wx:if="{{spot.must_see}}">必去</text>
+      </view>
+      <view class="intro">{{spot.summary}}</view>
+    </view>
+  </view>
+
+  <view class="tabs">
+    <view class="tab {{tab === 1 ? 'on' : ''}}" data-t="1" bindtap="sw">朕 说</view>
+    <view class="tab {{tab === 2 ? 'on' : ''}}" data-t="2" bindtap="sw">史 载</view>
+    <view class="tab {{tab === 3 ? 'on' : ''}}" data-t="3" bindtap="sw">游 园</view>
+  </view>
+
+  <!-- 朕说：第一人称台词；野史/传说走"坊间传闻"样式 -->
+  <block wx:if="{{tab === 1}}">
+    <view class="stat">
+      <text class="stat-tt serif">今日掌故 · {{total}} 段</text>
+      <text class="stat-sub">朕述 {{wztCount}} · 通史与补卷 {{genCount}}</text>
+    </view>
+
+    <block wx:for="{{stories}}" wx:key="id">
+      <view wx:if="{{item.gossip}}" class="gossip">
+        <view class="g-label">坊间传闻</view>
+        <view class="ghead">
+          <view class="g-title serif">{{item.title}}</view>
+          <text class="pbtn {{playingId === item.id && voicePlaying ? 'on' : ''}}"
+            data-id="{{item.id}}" catchtap="playStory">{{playingId === item.id && voicePlaying ? '❚❚' : '▶'}}</text>
+        </view>
+        <view class="g-body serif">{{item.script || item.summary}}</view>
+        <view class="g-cite">{{item.quote_source}}</view>
+      </view>
+      <view wx:else class="zcard">
+        <view class="zhead">
+          <text class="zt serif">{{item.title}}</text>
+          <view class="zright">
+            <text class="badge {{item.cls}}">{{item.source_type}} · {{item.reliability}}</text>
+            <text class="pbtn {{playingId === item.id && voicePlaying ? 'on' : ''}}"
+            data-id="{{item.id}}" catchtap="playStory">{{playingId === item.id && voicePlaying ? '❚❚' : '▶'}}</text>
+          </view>
+        </view>
+        <view class="bubble serif">{{item.script || '（朕述台词生成中，先看梗概）' + item.summary}}</view>
+        <view class="zmeta">{{item.date}} · {{item.theme}}</view>
+      </view>
+    </block>
+  </block>
+
+  <!-- 史载：梗概 + 引文 + 出处 -->
+  <block wx:elif="{{tab === 2}}">
+    <view wx:for="{{stories}}" wx:key="id" class="card">
+      <view class="top">
+        <text class="tt serif">{{item.title}}</text>
+        <text class="badge {{item.cls}}">{{item.vol}} · {{item.reliability}}</text>
+      </view>
+      <view class="ds">{{item.date}} · {{item.theme}}</view>
+      <view class="sm">{{item.summary}}</view>
+      <view wx:if="{{item.ref}}" class="qs">参考：{{item.ref}}</view>
+      <view wx:if="{{item.quote}}" class="q">
+        <view class="qt serif">{{item.quote}}</view>
+        <view class="qs">{{item.quote_source}}</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 游园：我的感想、开放与交通、看点、贴士、附近 -->
+  <block wx:else>
+    <view class="card">
+      <view class="t3 serif">我的感想</view>
+      <block wx:if="{{note}}">
+        <view wx:if="{{note.text}}" class="note-text">{{note.text}}</view>
+        <view wx:if="{{note.images.length}}" class="note-photos">
+          <image wx:for="{{note.images}}" wx:key="*this" class="note-photo" src="{{item}}" mode="aspectFill"
+            data-i="{{index}}" bindtap="previewNoteImg"></image>
+        </view>
+        <view class="note-at">{{note.at}}</view>
+      </block>
+      <view wx:else class="note-empty">还没写感想。点右下角的笔，记下此刻看到的、听到的。</view>
+    </view>
+
+    <view class="card">
+      <view class="t3 serif">开放与交通</view>
+      <view class="fact"><text class="fk">开放</text><text class="fv">{{spot.visit.hours}}</text></view>
+      <view class="fact"><text class="fk">门票</text><text class="fv">{{spot.visit.ticket}}</text></view>
+      <view class="fact"><text class="fk">建议</text><text class="fv">{{spot.visit.suggested_duration}} · 最佳季节 {{spot.visit.best_season}}</text></view>
+      <view class="fact"><text class="fk">交通</text><text class="fv">{{spot.visit.transport}}</text></view>
+      <view class="fact"><text class="fk">地址</text><text class="fv">{{spot.address}}</text></view>
+    </view>
+
+    <view class="card" wx:if="{{spot.highlights.length}}">
+      <view class="t3 serif">看点</view>
+      <view wx:for="{{spot.highlights}}" wx:key="name" class="hl">
+        <view class="hl-n serif">{{item.name}}</view>
+        <view class="hl-d">{{item.description}}</view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{spot.tips.length}}">
+      <view class="t3 serif">游园贴士</view>
+      <view wx:for="{{spot.tips}}" wx:key="*this" class="tip-li">· {{item}}</view>
+    </view>
+
+    <view class="card" wx:if="{{spot.sources.length}}">
+      <view class="t3 serif">资料来源</view>
+      <view wx:for="{{spot.sources}}" wx:key="*this" class="src" data-u="{{item}}" bindtap="copySrc">{{item}}</view>
+      <view class="src-tip">点一条复制链接，到浏览器查看原文。</view>
+    </view>
+
+    <view class="card" wx:if="{{nearby.length}}">
+      <view class="t3 serif">附近</view>
+      <view class="chips">
+        <view wx:for="{{nearby}}" wx:key="name" class="chip {{item.id ? '' : 'off'}}" data-id="{{item.id}}" bindtap="goNearby">{{item.name}}</view>
+      </view>
+    </view>
+  </block>
+
+  <view class="bar-space"></view>
+  <view class="bar">
+    <view class="btn ghost audio {{voicePlaying ? 'on' : ''}}" bindtap="toggleVoice">{{voicePlaying ? '❚❚ 暂停' : '朕述音频'}}</view>
+    <view class="btn ghost nav {{prevNode ? '' : 'off'}}" bindtap="goPrev">上一个</view>
+    <view class="btn pri nav {{nextNode ? '' : 'off'}}" bindtap="goNext">下一个</view>
+  </view>
+
+  <!-- 右下角笔形浮窗：写感想 -->
+  <view wx:if="{{!noteOpen}}" class="fab" bindtap="openNoteEditor"><text class="fab-i">✎</text></view>
+
+  <!-- 我的感想编辑弹层 -->
+  <view wx:if="{{noteOpen}}" class="note-mask" bindtap="closeNoteEditor">
+    <view class="note-box" catchtap="noop">
+      <view class="note-hd serif">我的感想<text class="note-sub">{{spot.name}}</text></view>
+      <textarea class="note-input" value="{{noteText}}" placeholder="写下此刻的所见所感…"
+        maxlength="300" bindinput="onNoteInput" auto-height></textarea>
+      <view class="note-pics">
+        <view wx:for="{{noteImgs}}" wx:key="*this" class="note-pic">
+          <image src="{{item}}" mode="aspectFill"></image>
+          <view class="note-pic-x" data-i="{{index}}" catchtap="removeNoteImg">×</view>
+        </view>
+        <view wx:if="{{noteImgs.length < 3}}" class="note-pic add" bindtap="pickNoteImg">
+          <text class="add-plus">＋</text>
+          <text class="add-t">图片</text>
+        </view>
+      </view>
+      <view class="note-tip">最多 3 张图、300 字，仅保存在本机。</view>
+      <view class="note-acts">
+        <view wx:if="{{note}}" class="na del" bindtap="deleteNote">删除</view>
+        <view class="na ghost" bindtap="closeNoteEditor">取消</view>
+        <view class="na pri" bindtap="saveNote">保存</view>
+      </view>
+    </view>
+  </view>
+</block>
+
+<view wx:else class="loading serif">朕正在翻档……</view>

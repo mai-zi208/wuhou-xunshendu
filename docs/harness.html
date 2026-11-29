@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>小程序逻辑验证台 · 武后巡神都</title>
+<style>
+  :root{--ink:#1c1a17;--ink2:#3a352e;--paper:#f6f1e6;--paper2:#efe7d6;--gold:#b8862b;--goldSoft:#d9b96a;--peony:#a3324f;--jade:#4d6b5c}
+  body{margin:0;background:#26231f;font-family:"PingFang SC","Microsoft YaHei",sans-serif;display:flex;gap:24px;padding:24px;align-items:flex-start}
+  .serif{font-family:"Songti SC","STSong","SimSun",serif}
+  .phone{width:375px;height:740px;background:var(--paper);border-radius:40px;border:10px solid #12100d;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+  .scroll{flex:1;overflow-y:auto}
+  .side{width:420px;color:#cfc8bb;font-size:13px;line-height:1.8}
+  .side h2{color:var(--goldSoft);font-size:16px}
+  .log{background:#141210;border-radius:10px;padding:12px;font:12px/1.7 Consolas,monospace;color:#9fd29f;max-height:420px;overflow-y:auto;white-space:pre-wrap}
+  .log .err{color:#ff8f8f}
+  .hero{background:var(--ink);color:var(--paper);padding:34px 24px}
+  .hero .k{font-size:11px;letter-spacing:6px;color:var(--goldSoft)}
+  .hero .t{font-size:34px;font-weight:600;letter-spacing:5px;margin-top:8px}
+  .hero .t b{color:var(--goldSoft)}
+  .quote{margin:16px;padding:14px 16px;background:var(--paper2);border-left:3px solid var(--gold);border-radius:0 14px 14px 0;font-size:14px;line-height:1.9;color:var(--ink2)}
+  .quote em{color:var(--peony);font-style:normal;font-weight:600}
+  .pad{padding:0 16px}
+  .chip{display:inline-block;font-size:12px;color:var(--ink2);background:var(--paper2);border:1px solid rgba(28,26,23,.12);border-radius:999px;padding:6px 14px;margin:0 8px 8px 0;cursor:pointer}
+  .chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .btn{background:var(--ink);color:var(--paper);border-radius:16px;text-align:center;padding:15px 0;font-size:15px;font-weight:600;letter-spacing:3px;margin:10px 16px;cursor:pointer}
+  .btn.red{background:var(--peony)}
+  .sec{font-size:17px;font-weight:600;letter-spacing:2px;margin:20px 16px 10px;display:flex;justify-content:space-between;align-items:baseline}
+  .sec small{font-size:11px;color:rgba(28,26,23,.45);font-weight:400}
+  .spot{background:#fff;border:1px solid rgba(28,26,23,.08);border-radius:16px;padding:12px 14px;margin:0 16px 10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+  .spot .nm{font-size:15px;font-weight:600}
+  .spot .nm i{font-style:normal;font-size:10px;color:var(--peony);border:1px solid var(--peony);border-radius:4px;padding:0 4px;margin-left:6px}
+  .spot .ds{font-size:11px;color:rgba(28,26,23,.5);margin-top:4px}
+  .spot .r{font-size:11px;color:var(--gold);max-width:110px;text-align:right}
+  .dhead{background:var(--ink);color:var(--paper);padding:20px}
+  .dhead .nm{font-size:24px;font-weight:600;letter-spacing:3px}
+  .dhead .meta{font-size:11px;color:var(--goldSoft);margin-top:6px}
+  .dhead .intro{font-size:12px;color:rgba(246,241,230,.65);margin-top:8px;line-height:1.8}
+  .back{font-size:12px;color:var(--goldSoft);cursor:pointer;margin-bottom:10px;display:inline-block}
+  .tabs{display:flex;margin:14px 16px;background:var(--paper2);border-radius:12px;padding:4px}
+  .tabs div{flex:1;text-align:center;padding:9px 0;border-radius:9px;font:600 14px/1 "Songti SC",serif;letter-spacing:6px;color:rgba(28,26,23,.5);cursor:pointer}
+  .tabs div.on{background:var(--ink);color:var(--paper)}
+  .card{background:#fff;border:1px solid rgba(28,26,23,.08);border-radius:16px;padding:14px 16px;margin:0 16px 12px}
+  .card .tt{font:600 15px/1.5 "Songti SC",serif;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .badge{font-size:10px;border-radius:6px;padding:2px 8px;white-space:nowrap}
+  .badge.high{background:rgba(77,107,92,.12);color:var(--jade)}
+  .badge.mid{background:rgba(184,134,43,.14);color:var(--gold)}
+  .badge.low{background:rgba(163,50,79,.1);color:var(--peony)}
+  .sm{font-size:12px;line-height:1.9;color:var(--ink2);margin-top:8px}
+  .bubble{margin-top:10px;background:var(--ink);color:var(--paper);border-radius:4px 18px 18px 18px;padding:14px 16px;font:400 14px/2 "Songti SC",serif}
+  .q{margin-top:10px;border-left:3px solid var(--gold);background:var(--paper2);border-radius:0 10px 10px 0;padding:8px 12px}
+  .q .qt{font:400 13px/1.8 "Songti SC",serif;color:var(--ink2)}
+  .q .qs{font-size:11px;color:rgba(28,26,23,.45);margin-top:4px}
+  .mapwrap{position:relative;height:340px;background:linear-gradient(160deg,#eae3d0,#dfe0d2);overflow:hidden}
+  .mk{position:absolute;transform:translate(-50%,-100%);cursor:pointer}
+  .mk b{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50% 50% 50% 5px;transform:rotate(-45deg);background:var(--ink);color:var(--paper);font:600 12px sans-serif;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+  .mk b i{transform:rotate(45deg);font-style:normal}
+  .mk s{position:absolute;left:50%;top:100%;transform:translateX(-50%);text-decoration:none;margin-top:3px;font-size:9px;background:rgba(246,241,230,.92);border-radius:4px;padding:1px 5px;white-space:nowrap;color:var(--ink2)}
+  .sheet{background:#fff;border-radius:18px 18px 0 0;margin-top:-14px;position:relative;padding:16px;min-height:200px}
+  .row{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}
+  .no{width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--paper);font:600 11px/22px sans-serif;text-align:center}
+  .row .nm{flex:1;font:600 14px "Songti SC",serif}
+  .row .tm{font-size:11px;color:rgba(28,26,23,.5)}
+  .msg{margin:12px 0;font:400 13px/1.9 "Songti SC",serif;color:var(--ink2)}
+  .msg small{color:var(--peony)}
+  svg.route{position:absolute;inset:0;width:100%;height:100%}
+</style>
+</head>
+<body>
+<div class="phone"><div class="scroll" id="app">加载中…</div></div>
+<div class="side">
+  <h2>验证目标</h2>
+  ① 三份真实数据可加载、字段契约正确（visit.ticket 等）<br>
+  ② 景点↔故事 id 关联完整（42 景点、510 故事合并）<br>
+  ③ 坐标覆盖全部景点（coords.js 原文件注入）<br>
+  ④ 兜底规划器输出通过 validate() 校验<br>
+  ⑤ 页面流转：首页→详情双tab→规划→路线图<br>
+  <h2>运行日志</h2>
+  <div class="log" id="log"></div>
+</div>
+<!-- 数据已从 .json 改为 CommonJS 模块，file:// 下 fetch 会被拦截，这里用 script 标签 + module shim 注入 -->
+<script>window.module = { exports: {} };</script>
+<script src="../miniprogram/utils/coords.js"></script>
+<script>window.COORDS = module.exports;</script>
+
+<script>window.module = { exports: {} };</script>
+<script src="../miniprogram/data/spots.js"></script>
+<script>window.SPOTS_SRC = module.exports;</script>
+
+<script>window.module = { exports: {} };</script>
+<script src="../miniprogram/data/stories-wzt.js"></script>
+<script>window.WZT_SRC = module.exports;</script>
+
+<script>window.module = { exports: {} };</script>
+<script src="../miniprogram/data/stories-general.js"></script>
+<script>window.GEN_SRC = module.exports;</script>
+
+<script>window.module = { exports: {} };</script>
+<script src="../miniprogram/data/stories-extra.js"></script>
+<script>window.EXTRA_SRC = module.exports;</script>
+
+<script>window.module = { exports: {} };</script>
+<script src="../miniprogram/data/food.js"></script>
+<script>window.FOOD_SRC = module.exports;</script>
+
+<script>
+const COORDS = window.COORDS || {};
+const logEl = document.getElementById('log');
+const logs = []; let failCount = 0;
+function log(ok, msg){ if(!ok) failCount++; logs.push((ok?'[OK] ':'[FAIL] ')+msg); logEl.innerHTML = logs.map(l=>l.startsWith('[FAIL]')?'<span class="err">'+l+'</span>':l).join('\n'); }
+function assert(cond,msg){ log(cond,msg); return cond; }
+
+let SPOTS=[], WZT=[], GEN=[], EXTRA=[], state={view:'index', spotId:null, tab:1, route:null, dayIdx:1, themes:[]};
+const DAY=['半日','1日','2日','3日'], THEME=['武周人文','文明探源','美食打卡','夜游','亲子'];
+
+function boot(){
+  try{
+    SPOTS = (window.SPOTS_SRC || {}).spots || [];
+    WZT   = (window.WZT_SRC || {}).spots || [];
+    GEN   = (window.GEN_SRC || {}).spots || [];
+    EXTRA = (window.EXTRA_SRC || {}).spots || [];
+    assert(SPOTS.length===42,'spots.js 加载：42 景点');
+    let wn=0,gn=0,en=0; WZT.forEach(s=>wn+=s.stories.length); GEN.forEach(s=>gn+=s.stories.length); EXTRA.forEach(s=>en+=s.stories.length);
+    assert(wn===37,'武则天卷故事 '+wn+' 条（期望 37）');
+    assert(gn===102,'通史卷故事 '+gn+' 条（期望 102）');
+    assert(en===371,'掌故补卷 '+en+' 条（期望 371）');
+    const perSpot = {};
+    [WZT,GEN,EXTRA].forEach(vol=>vol.forEach(g=>{ perSpot[g.id]=(perSpot[g.id]||0)+g.stories.length; }));
+    assert(SPOTS.every(s=>(perSpot[s.id]||0)>=12),'每个景点掌故不少于 12 段（最少 ' + Math.min(...SPOTS.map(s=>perSpot[s.id]||0)) + ' 段）');
+    assert(SPOTS.every(s=>s.visit&&s.visit.ticket&&s.visit.suggested_duration),'所有景点含 visit.ticket / suggested_duration 字段');
+    assert(SPOTS.filter(s=>COORDS[s.id]).length===42,'coords.js 覆盖全部 42 景点坐标');
+    assert(SPOTS.every(s=>WZT.some(w=>w.id===s.id)||GEN.some(g=>g.id===s.id)||EXTRA.some(e=>e.id===s.id)),'每个景点至少有一卷故事关联');
+
+    const all = WZT.concat(GEN).concat(EXTRA);
+    const ids = new Set(); let dup=0, bad=0, scripted=0, total=0;
+    all.forEach(g=>g.stories.forEach(st=>{
+      total++; if(ids.has(st.id)) dup++; ids.add(st.id);
+      if(!st.title||!st.summary||!st.reliability||!st.date||!st.theme) bad++;
+      if(st.script) scripted++;
+    }));
+    assert(dup===0,'故事 id 全局唯一（'+total+' 条，重复 '+dup+'）');
+    assert(bad===0,'故事字段完整：title/summary/reliability/date/theme（缺失 '+bad+' 条）');
+    assert(scripted===total,'朕述台词 script 覆盖 '+scripted+'/'+total);
+    assert(SPOTS.every(s=>Array.isArray(s.tips)&&s.tips.length),'每个景点都有 tips 字段');
+
+    const foods = (window.FOOD_SRC || {}).foods || [];
+    const badFood = foods.filter(f=>!Array.isArray(f.coords)||f.coords.length!==2||!f.avg_price||!f.hours).length;
+    assert(foods.length>=10 && badFood===0,'美食 POI '+foods.length+' 个，坐标/人均/营业时段齐全（异常 '+badFood+'）');
+  }catch(e){ log(false,'数据加载异常: '+e.message); }
+  render();
+}
+
+// —— 与 utils/agent.js 同构的兜底规划与校验 ——
+function fallbackPlan(){
+  const seq=['LY-001','LY-003','LY-004','LY-012'];
+  const times=[['08:30','13:00'],['13:30','15:00'],['15:30','17:30'],['18:30','21:00']];
+  return { days:[{stops:seq.map((id,i)=>{const s=SPOTS.find(x=>x.id===id);return{spot_id:id,name:s.name,arrive:times[i][0],leave:times[i][1],note:'离线简版安排',story_hint:''};}),legs:[]}], wzt_message:'网络不畅，朕先按老路给你排一日，回头再细拟。', offline:true };
+}
+function validate(route){
+  if(!route||!Array.isArray(route.days)||!route.days.length)return false;
+  const ids={}; SPOTS.forEach(s=>ids[s.id]=true);
+  return route.days.every(d=>d.stops&&d.stops.length&&d.stops.every(st=>ids[st.spot_id]));
+}
+function doPlan(){
+  state.route = fallbackPlan();
+  assert(validate(state.route),'兜底规划通过 validate()');
+  const missing = state.route.days[0].stops.filter(st=>!COORDS[st.spot_id]);
+  assert(missing.length===0,'路线站点坐标全部可落图');
+  state.view='map'; render();
+}
+
+function storiesOf(id){
+  const w=(WZT.find(s=>s.id===id)||{stories:[]}).stories.map(s=>({...s,vol:'武则天卷'}));
+  const g=(GEN.find(s=>s.id===id)||{stories:[]}).stories.map(s=>({...s,vol:'通史卷'}));
+  const e=(EXTRA.find(s=>s.id===id)||{stories:[]}).stories.map(s=>({...s,vol:'掌故补卷'}));
+  return w.concat(g).concat(e);
+}
+const cls=r=>r==='高'?'high':r==='低'?'low':'mid';
+
+function render(){
+  const app=document.getElementById('app');
+  if(state.view==='index'){
+    app.innerHTML=`
+    <div class="hero"><div class="k">以朕之名 · 游你之洛阳</div>
+      <div class="t serif">武后巡<b>神都</b></div>
+      <div class="k" style="margin-top:8px;letter-spacing:2px">${SPOTS.length} 处景点 · ${SPOTS.reduce((a,s)=>a+((storiesOf(s.id)).length),0)} 段掌故</div></div>
+    <div class="quote serif">“洛州山水，朕替你看着。<em>想去哪儿，说一声，朕为你引路。</em>”</div>
+    <div class="pad">${DAY.map((d,i)=>`<span class="chip ${state.dayIdx===i?'on':''}" onclick="state.dayIdx=${i};render()">${d}</span>`).join('')}
+      ${THEME.map(t=>`<span class="chip ${state.themes.includes(t)?'on':''}" onclick="tg('${t}')">${t}</span>`).join('')}</div>
+    <div class="btn" onclick="doPlan()">为我规划行程 · 朕当场拟旨</div>
+    <div class="sec serif">神都景点<small>共 ${SPOTS.length} 处</small></div>
+    ${SPOTS.map(s=>`<div class="spot" onclick="openSpot('${s.id}')"><div><div class="nm serif">${s.name}${s.must_see?'<i>必去</i>':''}</div>
+      <div class="ds">${s.district} · ${s.category} · ${s.visit.suggested_duration}</div></div>
+      <div class="r">${s.visit.ticket}</div></div>`).join('')}<div style="height:24px"></div>`;
+  } else if(state.view==='spot'){
+    const s=SPOTS.find(x=>x.id===state.spotId); const list=storiesOf(s.id);
+    app.innerHTML=`
+    <div class="dhead"><span class="back" onclick="state.view='index';render()">‹ 返回舆图首页</span>
+      <div class="nm serif">${s.name}</div>
+      <div class="meta">${s.district} · ${s.category} · ${s.visit.suggested_duration} · ${s.visit.ticket}</div>
+      <div class="intro">${s.summary}</div></div>
+    <div class="tabs"><div class="${state.tab===1?'on':''}" onclick="state.tab=1;render()">朕 说</div>
+      <div class="${state.tab===2?'on':''}" onclick="state.tab=2;render()">史 载</div></div>
+    ${list.map(st=>state.tab===1?`
+      <div class="card"><div class="tt">${st.title}<span class="badge ${cls(st.reliability)}">${st.source_type} · ${st.reliability}</span></div>
+      <div class="bubble">${st.script||'（朕述台词生成中，先看梗概）'+st.summary}</div></div>`:`
+      <div class="card"><div class="tt">${st.title}<span class="badge ${cls(st.reliability)}">${st.vol} · ${st.reliability}</span></div>
+      <div class="sm">${st.date} · ${st.theme}</div><div class="sm">${st.summary}</div>
+      ${st.quote?`<div class="q"><div class="qt">${st.quote}</div><div class="qs">${st.quote_source}</div></div>`:''}</div>`).join('')}
+    <div class="btn red" onclick="state.view='index';render()">回首页</div><div style="height:24px"></div>`;
+    assert(list.length>0,`景点「${s.name}」合并故事 ${list.length} 条`);
+  } else {
+    const stops=state.route.days[0].stops;
+    const pts=stops.map(st=>COORDS[st.spot_id]);
+    const lngs=pts.map(p=>p[0]),lats=pts.map(p=>p[1]);
+    const pad=40,W=355,H=340;
+    const sx=v=>pad+(v-Math.min(...lngs))/(Math.max(...lngs)-Math.min(...lngs)||1)*(W-2*pad);
+    const sy=v=>H-pad-(v-Math.min(...lats))/(Math.max(...lats)-Math.min(...lats)||1)*(H-2*pad);
+    app.innerHTML=`
+    <div class="mapwrap"><svg class="route">${pts.slice(1).map((p,i)=>`<line x1="${sx(pts[i][0])}" y1="${sy(pts[i][1])}" x2="${sx(p[0])}" y2="${sy(p[1])}" stroke="#b8862b" stroke-width="3"/>`).join('')}</svg>
+      ${stops.map((st,i)=>`<div class="mk" style="left:${sx(pts[i][0])}px;top:${sy(pts[i][1])}px" onclick="openSpot('${st.spot_id}')"><b><i>${i+1}</i></b><s>${st.name}</s></div>`).join('')}</div>
+    <div class="sheet">
+      ${stops.map((st,i)=>`<div class="row" onclick="openSpot('${st.spot_id}')"><span class="no">${i+1}</span><span class="nm">${st.name}</span><span class="tm">${st.arrive} · ${st.leave}</span></div>`).join('')}
+      <div class="msg serif">“${state.route.wzt_message}”${state.route.offline?'<small>（离线简版）</small>':''}</div>
+      <div class="btn" onclick="state.view='index';render()">重新拟旨</div></div>`;
+  }
+}
+function openSpot(id){ state.spotId=id; state.tab=1; state.view='spot'; render(); }
+function tg(t){ const i=state.themes.indexOf(t); i>=0?state.themes.splice(i,1):state.themes.push(t); render(); }
+boot();
+</script>
+</body>
+</html>

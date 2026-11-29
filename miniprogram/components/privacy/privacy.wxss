@@ -1,0 +1,23 @@
+.p-mask {
+  position: fixed; inset: 0; z-index: 300; background: rgba(28, 26, 23, 0.72);
+  display: flex; align-items: center; justify-content: center;
+}
+.p-box {
+  width: 620rpx; background: var(--paper); border-radius: 32rpx;
+  padding: 40rpx 36rpx calc(32rpx + var(--safe-bottom));
+}
+.p-t { font-size: 36rpx; font-weight: 600; letter-spacing: 4rpx; text-align: center; }
+.p-b {
+  margin-top: 24rpx; font-size: 24rpx; line-height: 1.9; color: var(--ink2);
+  white-space: pre-line;
+}
+.p-link { margin-top: 20rpx; font-size: 24rpx; color: var(--gold); }
+.p-btns { display: flex; margin-top: 28rpx; }
+.p-deny {
+  flex: 1; text-align: center; padding: 20rpx 0; border-radius: 20rpx;
+  background: var(--paper2); color: var(--ink2); font-size: 26rpx; margin-right: 16rpx;
+}
+.p-agree {
+  flex: 1.4; text-align: center; padding: 20rpx 0; border-radius: 20rpx;
+  background: var(--peony); color: #fff; font-size: 26rpx; font-weight: 600;
+}

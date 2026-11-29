@@ -1,0 +1,62 @@
+<view class="hd">
+  <view class="hd-k">洛阳 · 风物志</view>
+  <view class="hd-t serif">一城掌故<text class="g">半部中国</text></view>
+  <view class="hd-s">{{meta.subtitle}} · 共 {{items.length}} 条</view>
+</view>
+
+<scroll-view class="cats" scroll-x>
+  <view wx:for="{{cats}}" wx:key="*this"
+    class="cat {{catIdx === index ? 'on' : ''}}"
+    data-i="{{index}}" bindtap="pickCat">{{item}}</view>
+</scroll-view>
+
+<view class="list">
+  <view wx:for="{{items}}" wx:key="id" id="it-{{item.id}}" class="item" data-id="{{item.id}}" bindtap="toggle">
+    <image class="it-img" src="{{item.img}}" mode="aspectFill" lazy-load></image>
+    <view class="it-top">
+      <view class="it-l">
+        <view class="it-cat">{{item.category}}</view>
+        <view class="it-title serif">{{item.title}}</view>
+        <view class="it-sub">{{item.subtitle}}</view>
+      </view>
+      <view class="it-arrow {{openId === item.id ? 'on' : ''}}">›</view>
+    </view>
+
+    <view class="it-meta">
+      <text wx:if="{{item.era}}">{{item.era}}</text>
+      <text wx:if="{{item.level}}" class="it-lv">{{item.level}}</text>
+    </view>
+
+    <view class="it-sum">{{item.summary}}</view>
+
+    <view wx:if="{{openId === item.id}}" class="detail">
+      <view class="d-p">{{item.detail}}</view>
+
+      <view wx:if="{{item.quote}}" class="quote">
+        <view class="q-t serif">{{item.quote}}</view>
+        <view class="q-s">—— {{item.quote_source}}</view>
+      </view>
+
+      <view wx:if="{{item.script}}" class="bubble serif">{{item.script}}</view>
+
+      <view class="prow">
+        <text class="pbtn {{playingId === item.id && voicePlaying ? 'on' : ''}}"
+          data-id="{{item.id}}" catchtap="playStory">{{playingId === item.id && voicePlaying ? '❚❚' : '▶'}}</text>
+        <text class="plabel" data-id="{{item.id}}" catchtap="playStory">听这段</text>
+      </view>
+
+      <view wx:if="{{item.tags.length}}" class="tags">
+        <text wx:for="{{item.tags}}" wx:for-item="tg" wx:key="*this" class="tag">{{tg}}</text>
+      </view>
+
+      <view wx:if="{{item.related.length}}" class="rel">
+        <text class="rel-k">去哪里看：</text>
+        <text wx:for="{{item.related}}" wx:for-item="rl" wx:key="id"
+          class="rel-btn" data-id="{{rl.id}}" catchtap="goSpot">{{rl.name}} ›</text>
+      </view>
+    </view>
+  </view>
+</view>
+
+<view class="foot serif">资料据洛阳市政府、市文物局、市文广旅局等公开信息整理 · 名录批次与展陈以官方公布为准</view>
+<view style="height:60rpx"></view>

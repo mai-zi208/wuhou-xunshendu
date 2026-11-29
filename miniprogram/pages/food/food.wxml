@@ -1,0 +1,167 @@
+<block wx:if="{{food}}">
+  <view class="fhero">
+    <image class="peony" src="{{peony}}" mode="aspectFill"></image>
+    <view class="shade"></view>
+    <view class="hero-in">
+      <view class="k">{{food.district}} · {{food.type}}</view>
+      <view class="nm-row">
+        <view class="nm serif">{{food.name}}</view>
+        <view class="nm-icon fav {{fav ? 'on' : ''}}" bindtap="toggleFav">{{fav ? '♥' : '♡'}}</view>
+        <button class="nm-icon share" open-type="share">↗</button>
+      </view>
+      <view class="meta">人均 ¥{{food.avg_price}} · {{food.hours}}</view>
+      <view class="intro">{{food.intro}}</view>
+    </view>
+    <view class="seal serif">食</view>
+  </view>
+
+  <view class="tabs">
+    <view class="tab {{tab === 1 ? 'on' : ''}}" data-t="1" bindtap="sw">朕 说</view>
+    <view class="tab {{tab === 2 ? 'on' : ''}}" data-t="2" bindtap="sw">史 载</view>
+    <view class="tab {{tab === 3 ? 'on' : ''}}" data-t="3" bindtap="sw">食 单</view>
+  </view>
+
+  <!-- 朕说：第一人称食话 -->
+  <block wx:if="{{tab === 1}}">
+    <view class="stat">
+      <text class="stat-tt serif">今日食话 · {{stories.length}} 段</text>
+      <text class="stat-sub">{{groupName}}食话 + 本店</text>
+    </view>
+
+    <block wx:for="{{stories}}" wx:key="id">
+      <view wx:if="{{item.gossip}}" class="gossip">
+        <view class="g-label">坊间传闻</view>
+        <view class="ghead">
+          <view class="g-title serif">{{item.title}}</view>
+          <text class="pbtn {{playingId === item.id && voicePlaying ? 'on' : ''}}"
+            data-id="{{item.id}}" catchtap="playStory">{{playingId === item.id && voicePlaying ? '❚❚' : '▶'}}</text>
+        </view>
+        <view class="g-body serif">{{item.script || item.summary}}</view>
+        <view class="g-cite">{{item.quote_source}}</view>
+      </view>
+      <view wx:else class="zcard">
+        <view class="zhead">
+          <text class="zt serif">{{item.title}}</text>
+          <view class="zright">
+            <text class="badge {{item.cls}}">{{item.source_type}} · {{item.reliability}}</text>
+            <text class="pbtn {{playingId === item.id && voicePlaying ? 'on' : ''}}"
+            data-id="{{item.id}}" catchtap="playStory">{{playingId === item.id && voicePlaying ? '❚❚' : '▶'}}</text>
+          </view>
+        </view>
+        <view class="bubble serif">{{item.script || item.summary}}</view>
+        <view class="zmeta">{{item.date}} · {{item.theme}}</view>
+      </view>
+    </block>
+  </block>
+
+  <!-- 史载：梗概 + 引文 + 出处 -->
+  <block wx:elif="{{tab === 2}}">
+    <view wx:for="{{stories}}" wx:key="id" class="card">
+      <view class="top">
+        <text class="tt serif">{{item.title}}</text>
+        <text class="badge {{item.cls}}">{{item.source_type}} · {{item.reliability}}</text>
+      </view>
+      <view class="ds">{{item.date}} · {{item.theme}} · {{item.vol}}</view>
+      <view class="sm">{{item.summary}}</view>
+      <view class="sm">{{item.detail}}</view>
+      <view wx:if="{{item.quote}}" class="q">
+        <view class="qt serif">{{item.quote}}</view>
+        <view class="qs">{{item.quote_source}}</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 食单：我的感想、渊源、招牌、地址、贴士、附近景点、出处 -->
+  <block wx:else>
+    <view class="card">
+      <view class="t3 serif">我的感想</view>
+      <block wx:if="{{note}}">
+        <view wx:if="{{note.text}}" class="note-text">{{note.text}}</view>
+        <view wx:if="{{note.images.length}}" class="note-photos">
+          <image wx:for="{{note.images}}" wx:key="*this" class="note-photo" src="{{item}}" mode="aspectFill"
+            data-i="{{index}}" bindtap="previewNoteImg"></image>
+        </view>
+        <view class="note-at">{{note.at}}</view>
+      </block>
+      <view wx:else class="note-empty">还没写感想。点右下角的笔，记下这一口的滋味。</view>
+    </view>
+
+    <view class="card">
+      <view class="t3 serif">这一口</view>
+      <view class="sm">{{food.history}}</view>
+      <view class="chips">
+        <view wx:for="{{food.dishes}}" wx:key="*this" class="chip">{{item}}</view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{food.highlights.length}}">
+      <view class="t3 serif">招牌</view>
+      <view wx:for="{{food.highlights}}" wx:key="name" class="hl">
+        <view class="hl-n serif">{{item.name}}</view>
+        <view class="hl-d">{{item.description}}</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="t3 serif">地址与营业</view>
+      <view class="fact"><text class="fk">人均</text><text class="fv">约 ¥{{food.avg_price}}</text></view>
+      <view class="fact"><text class="fk">营业</text><text class="fv">{{food.hours}}</text></view>
+      <view class="fact"><text class="fk">地址</text><text class="fv">{{food.address}}</text></view>
+    </view>
+
+    <view class="card" wx:if="{{food.tips.length}}">
+      <view class="t3 serif">老饕贴士</view>
+      <view wx:for="{{food.tips}}" wx:key="*this" class="tip-li">· {{item}}</view>
+    </view>
+
+    <view class="card" wx:if="{{nearby}}">
+      <view class="t3 serif">附近景点</view>
+      <view class="chips">
+        <view class="chip" data-id="{{nearby.id}}" bindtap="tapSpot">{{nearby.name}} ›</view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{food.sources.length}}">
+      <view class="t3 serif">资料来源</view>
+      <view wx:for="{{food.sources}}" wx:key="name" class="src" data-u="{{item.url}}" bindtap="copySrc">{{item.name}}</view>
+      <view class="src-tip">点一条复制链接，到浏览器查看。</view>
+    </view>
+  </block>
+
+  <view class="bar-space"></view>
+  <view class="bar">
+    <view class="btn ghost nav {{prevNode ? '' : 'off'}}" bindtap="goPrev">上一个</view>
+    <view class="btn dark nav" bindtap="openLocation">导航到这里</view>
+    <view class="btn pri nav {{nextNode ? '' : 'off'}}" bindtap="goNext">下一个</view>
+  </view>
+
+  <!-- 右下角笔形浮窗：写感想 -->
+  <view wx:if="{{!noteOpen}}" class="fab" bindtap="openNoteEditor"><text class="fab-i">✎</text></view>
+
+  <!-- 我的感想编辑弹层 -->
+  <view wx:if="{{noteOpen}}" class="note-mask" bindtap="closeNoteEditor">
+    <view class="note-box" catchtap="noop">
+      <view class="note-hd serif">我的感想<text class="note-sub">{{food.name}}</text></view>
+      <textarea class="note-input" value="{{noteText}}" placeholder="写下这一口的所见所感…"
+        maxlength="300" bindinput="onNoteInput" auto-height></textarea>
+      <view class="note-pics">
+        <view wx:for="{{noteImgs}}" wx:key="*this" class="note-pic">
+          <image src="{{item}}" mode="aspectFill"></image>
+          <view class="note-pic-x" data-i="{{index}}" catchtap="removeNoteImg">×</view>
+        </view>
+        <view wx:if="{{noteImgs.length < 3}}" class="note-pic add" bindtap="pickNoteImg">
+          <text class="add-plus">＋</text>
+          <text class="add-t">图片</text>
+        </view>
+      </view>
+      <view class="note-tip">最多 3 张图、300 字，仅保存在本机。</view>
+      <view class="note-acts">
+        <view wx:if="{{note}}" class="na del" bindtap="deleteNote">删除</view>
+        <view class="na ghost" bindtap="closeNoteEditor">取消</view>
+        <view class="na pri" bindtap="saveNote">保存</view>
+      </view>
+    </view>
+  </view>
+</block>
+
+<view wx:else class="loading serif">朕正在翻食单……</view>

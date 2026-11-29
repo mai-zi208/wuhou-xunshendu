@@ -1,0 +1,39 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/map/map",
+    "pages/spot/spot",
+    "pages/food/food",
+    "pages/heritage/heritage",
+    "pages/mine/mine",
+    "pages/privacy/privacy"
+  ],
+  "usingComponents": {
+    "privacy": "/components/privacy/privacy"
+  },
+  "__usePrivacyCheck__": true,
+  "window": {
+    "navigationBarBackgroundColor": "#1c1a17",
+    "navigationBarTitleText": "武后巡神都",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f6f1e6",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#8a8378",
+    "selectedColor": "#b8862b",
+    "backgroundColor": "#f6f1e6",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "首页" },
+      { "pagePath": "pages/map/map", "text": "舆图" },
+      { "pagePath": "pages/mine/mine", "text": "我的" }
+    ]
+  },
+  "permission": {
+    "scope.userLocation": { "desc": "用于按你的当前位置规划游洛阳路线" }
+  },
+  "requiredPrivateInfos": ["getLocation"],
+  "sitemapLocation": "sitemap.json"
+}

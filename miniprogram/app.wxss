@@ -1,0 +1,80 @@
+/* 设计令牌见 .uicraft.md */
+page {
+  --ink: #1c1a17;
+  --ink2: #3a352e;
+  --paper: #f6f1e6;
+  --paper2: #efe7d6;
+  --gold: #b8862b;
+  --goldSoft: #d9b96a;
+  --peony: #a3324f;
+  --jade: #4d6b5c;
+  --safe-top: 20px;
+  --safe-bottom: 0px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.serif { font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif; }
+.netbar {
+  background: var(--peony); color: #fff; text-align: center;
+  font-size: 22rpx; letter-spacing: 2rpx; padding: 10rpx 0;
+}
+.card {
+  background: #fff;
+  border: 1rpx solid rgba(28, 26, 23, 0.08);
+  border-radius: 32rpx;
+  padding: 28rpx 32rpx;
+  margin: 0 32rpx 24rpx;
+}
+.badge {
+  font-size: 20rpx;
+  border-radius: 12rpx;
+  padding: 4rpx 14rpx;
+}
+.badge.high { background: rgba(77, 107, 92, 0.12); color: var(--jade); }
+.badge.mid  { background: rgba(184, 134, 43, 0.14); color: var(--gold); }
+.badge.low  { background: rgba(163, 50, 79, 0.10); color: var(--peony); }
+.chip {
+  font-size: 24rpx;
+  color: var(--ink2);
+  background: var(--paper2);
+  border: 1rpx solid rgba(28, 26, 23, 0.1);
+  border-radius: 999rpx;
+  padding: 12rpx 28rpx;
+  margin: 0 12rpx 12rpx 0;
+  display: inline-block;
+}
+.chip.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn-primary {
+  background: var(--peony);
+  color: #fff;
+  border-radius: 24rpx;
+  text-align: center;
+  padding: 26rpx 0;
+  font-size: 30rpx;
+  font-weight: 600;
+  letter-spacing: 4rpx;
+}
+.btn-dark {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 24rpx;
+  text-align: center;
+  padding: 26rpx 0;
+  font-size: 30rpx;
+  font-weight: 600;
+  letter-spacing: 4rpx;
+}
+
+/* 朕述音频：播放按钮 */
+.zright { display: flex; align-items: center; flex: none; }
+.ghead { display: flex; justify-content: space-between; align-items: flex-start; }
+.pbtn {
+  flex: none; width: 56rpx; height: 56rpx; line-height: 56rpx; text-align: center;
+  border-radius: 50%; background: var(--paper2); color: var(--ink2);
+  border: 1rpx solid rgba(28, 26, 23, 0.1); font-size: 22rpx; margin-left: 12rpx;
+}
+.pbtn.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.bar .btn.audio.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.prow { display: flex; align-items: center; margin-top: 16rpx; }
+.plabel { font-size: 24rpx; color: var(--ink2); margin-left: 12rpx; }

@@ -1,0 +1,7 @@
+<view class="bar">
+  <view wx:for="{{list}}" wx:key="pagePath" class="tab {{selected === index ? 'on' : ''}}"
+    data-i="{{index}}" bindtap="switchTab">
+    <text class="g serif">{{item.glyph}}</text>
+    <text class="t">{{item.text}}</text>
+  </view>
+</view>

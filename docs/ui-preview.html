@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>武后巡神都 · 小程序页面预览</title>
+<style>
+  :root{
+    --ink:#1c1a17;          /* 墨 */
+    --ink-2:#3a352e;
+    --paper:#f6f1e6;        /* 宣纸 */
+    --paper-2:#efe7d6;
+    --gold:#b8862b;         /* 鎏金 */
+    --gold-soft:#d9b96a;
+    --peony:#a3324f;        /* 牡丹红 */
+    --jade:#4d6b5c;         /* 青玉 */
+    --shadow:0 24px 60px rgba(28,26,23,.28);
+    --serif:"Songti SC","STSong","Noto Serif SC","SimSun",serif;
+    --sans:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#26231f;font-family:var(--sans);color:var(--ink);
+    background-image:radial-gradient(ellipse 90% 60% at 50% -10%,rgba(184,134,43,.14),transparent)}
+  .page-head{padding:56px 40px 8px;text-align:center;color:var(--paper)}
+  .page-head h1{font:600 34px/1.4 var(--serif);letter-spacing:.18em}
+  .page-head h1 em{font-style:normal;color:var(--gold-soft)}
+  .page-head p{margin-top:10px;font-size:14px;color:rgba(246,241,230,.55);letter-spacing:.3em}
+  .seals{display:flex;gap:14px;justify-content:center;margin:26px 0 8px;flex-wrap:wrap}
+  .seal{font:12px var(--sans);color:var(--gold-soft);border:1px solid rgba(217,185,106,.35);
+    border-radius:999px;padding:6px 16px;letter-spacing:.2em}
+  .screens{display:flex;gap:36px;justify-content:center;flex-wrap:wrap;padding:34px 30px 80px}
+  .frame{width:375px}
+  .phone{width:375px;height:760px;border-radius:44px;background:var(--paper);
+    box-shadow:var(--shadow);border:10px solid #12100d;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .caption{margin-top:16px;text-align:center;color:rgba(246,241,230,.75);font:500 15px var(--serif);letter-spacing:.2em}
+  .caption small{display:block;margin-top:4px;font:400 12px var(--sans);color:rgba(246,241,230,.4);letter-spacing:.05em}
+  /* 状态栏 */
+  .status{display:flex;justify-content:space-between;align-items:center;
+    padding:14px 22px 6px;font:600 13px var(--sans);color:var(--ink)}
+  .status .dots i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--ink);margin-left:4px;opacity:.7}
+  /* 底部标签栏 */
+  .tabbar{margin-top:auto;display:flex;background:rgba(246,241,230,.96);
+    border-top:1px solid rgba(28,26,23,.08);backdrop-filter:blur(8px)}
+  .tabbar a{flex:1;text-align:center;padding:10px 0 18px;font:500 11px var(--sans);
+    color:rgba(28,26,23,.45);text-decoration:none;letter-spacing:.1em}
+  .tabbar a.on{color:var(--gold)}
+  .tabbar a b{display:block;font:400 19px/1.5 var(--serif)}
+  /* ============ 屏1 首页 ============ */
+  .hero{position:relative;height:300px;background:var(--ink);overflow:hidden;margin:6px 14px 0;border-radius:20px}
+  .hero img{position:absolute;right:-18px;top:0;height:100%;width:62%;object-fit:cover;opacity:.9;
+    -webkit-mask-image:linear-gradient(to right,transparent,#000 38%);mask-image:linear-gradient(to right,transparent,#000 38%)}
+  .hero .txt{position:relative;z-index:2;padding:26px 20px;color:var(--paper)}
+  .hero .k{font:500 11px var(--sans);letter-spacing:.4em;color:var(--gold-soft)}
+  .hero h2{font:600 34px/1.3 var(--serif);letter-spacing:.14em;margin-top:10px}
+  .hero h2 span{color:var(--gold-soft)}
+  .hero .sub{margin-top:8px;font:400 13px var(--sans);color:rgba(246,241,230,.65);letter-spacing:.12em}
+  .quote-card{margin:14px 14px 0;background:var(--paper-2);border-left:3px solid var(--gold);
+    border-radius:0 14px 14px 0;padding:14px 16px;font:400 14px/1.8 var(--serif);color:var(--ink-2)}
+  .quote-card b{color:var(--peony);font-weight:600}
+  .cta{margin:18px 14px 0;display:flex;gap:10px}
+  .cta .go{flex:1;background:var(--ink);color:var(--paper);border-radius:16px;padding:16px 18px;
+    display:flex;align-items:center;justify-content:space-between;box-shadow:0 10px 24px rgba(28,26,23,.28)}
+  .cta .go .t{font:600 16px var(--serif);letter-spacing:.15em}
+  .cta .go .s{font:400 11px var(--sans);color:rgba(246,241,230,.55);margin-top:3px;letter-spacing:.05em}
+  .cta .go .pin{width:38px;height:38px;border-radius:50%;background:var(--gold);color:var(--ink);
+    display:flex;align-items:center;justify-content:center;font:600 17px var(--serif)}
+  .chips{display:flex;gap:8px;margin:14px 14px 0;flex-wrap:wrap}
+  .chip{font:500 12px var(--sans);color:var(--ink-2);background:var(--paper-2);
+    border:1px solid rgba(28,26,23,.1);border-radius:999px;padding:7px 14px}
+  .chip.hot{background:rgba(163,50,79,.08);border-color:rgba(163,50,79,.3);color:var(--peony)}
+  .sec{display:flex;justify-content:space-between;align-items:baseline;margin:24px 16px 10px}
+  .sec h3{font:600 17px var(--serif);letter-spacing:.12em}
+  .sec a{font:400 12px var(--sans);color:rgba(28,26,23,.45);text-decoration:none}
+  .rail{display:flex;gap:12px;overflow-x:auto;padding:2px 14px 6px;scrollbar-width:none}
+  .rail::-webkit-scrollbar{display:none}
+  .story{flex:0 0 210px;background:#fff;border-radius:16px;overflow:hidden;
+    border:1px solid rgba(28,26,23,.07);box-shadow:0 6px 16px rgba(28,26,23,.06)}
+  .story .im{height:96px;background:var(--ink-2);position:relative}
+  .story .im img{width:100%;height:100%;object-fit:cover}
+  .story .im i{position:absolute;left:8px;bottom:8px;font:500 10px var(--sans);font-style:normal;
+    background:rgba(28,26,23,.72);color:var(--gold-soft);border-radius:6px;padding:3px 8px;letter-spacing:.1em}
+  .story .bd{padding:10px 12px 12px}
+  .story .bd h4{font:600 13px/1.5 var(--serif);color:var(--ink)}
+  .story .bd p{margin-top:4px;font:400 11px/1.6 var(--sans);color:rgba(28,26,23,.5)}
+  /* ============ 屏2 景点详情 ============ */
+  .dhero{height:190px;position:relative;background:var(--ink-2);flex:0 0 auto}
+  .dhero img{width:100%;height:100%;object-fit:cover;opacity:.92}
+  .dhero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,26,23,.35),transparent 45%,rgba(28,26,23,.78))}
+  .dhero .back{position:absolute;left:16px;top:14px;width:32px;height:32px;border-radius:50%;
+    background:rgba(246,241,230,.9);color:var(--ink);display:flex;align-items:center;justify-content:center;font:600 15px var(--serif)}
+  .dhero .ttl{position:absolute;left:18px;bottom:14px;color:var(--paper)}
+  .dhero .ttl h2{font:600 24px var(--serif);letter-spacing:.12em}
+  .dhero .ttl .tags{margin-top:6px;display:flex;gap:6px}
+  .dhero .ttl .tags i{font:500 10px var(--sans);font-style:normal;background:rgba(217,185,106,.22);
+    color:var(--gold-soft);border:1px solid rgba(217,185,106,.4);border-radius:6px;padding:2px 8px}
+  .tabs{display:flex;margin:14px 16px 0;background:var(--paper-2);border-radius:12px;padding:4px}
+  .tabs button{flex:1;border:0;background:transparent;padding:9px 0;border-radius:9px;cursor:pointer;
+    font:600 14px var(--serif);letter-spacing:.2em;color:rgba(28,26,23,.5);font-family:var(--serif)}
+  .tabs button.on{background:var(--ink);color:var(--paper)}
+  .panel{padding:16px;flex:1;overflow:hidden}
+  .bubble{background:var(--ink);color:var(--paper);border-radius:4px 18px 18px 18px;
+    padding:16px 18px;font:400 15px/2 var(--serif);letter-spacing:.03em;position:relative}
+  .bubble::before{content:"朕";position:absolute;top:-14px;left:-6px;width:30px;height:30px;border-radius:50%;
+    background:var(--peony);color:var(--paper);font:600 14px/30px var(--serif);text-align:center;box-shadow:0 4px 10px rgba(163,50,79,.35)}
+  .bubble .hl{color:var(--gold-soft)}
+  .gossip{margin-top:12px;background:rgba(163,50,79,.07);border:1px dashed rgba(163,50,79,.35);
+    border-radius:14px;padding:12px 14px;font:400 13px/1.9 var(--serif);color:var(--peony)}
+  .gossip b{font:600 12px var(--sans);letter-spacing:.15em;background:var(--peony);color:#fff;
+    border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:2px}
+  .hist{display:none}
+  .hist.show{display:block}
+  .panel.zshuo.hide{display:none}
+  .card{background:#fff;border:1px solid rgba(28,26,23,.08);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+  .card .top{display:flex;justify-content:space-between;align-items:center}
+  .card h4{font:600 15px var(--serif);letter-spacing:.05em}
+  .badge{font:500 10px var(--sans);border-radius:6px;padding:3px 8px;letter-spacing:.08em}
+  .badge.high{background:rgba(77,107,92,.12);color:var(--jade)}
+  .badge.mid{background:rgba(184,134,43,.14);color:var(--gold)}
+  .badge.low{background:rgba(163,50,79,.1);color:var(--peony)}
+  .card p{margin-top:8px;font:400 12px/1.9 var(--sans);color:rgba(28,26,23,.65)}
+  .card blockquote{margin-top:10px;border-left:3px solid var(--gold);padding:4px 12px;
+    font:400 13px/1.8 var(--serif);color:var(--ink-2);background:var(--paper-2);border-radius:0 8px 8px 0}
+  .card blockquote cite{display:block;margin-top:4px;font:400 11px var(--sans);font-style:normal;color:rgba(28,26,23,.4)}
+  .dactions{display:flex;gap:10px;padding:12px 16px;border-top:1px solid rgba(28,26,23,.08);background:rgba(246,241,230,.96)}
+  .dactions .btn{flex:1;text-align:center;border-radius:12px;padding:12px 0;font:600 13px var(--sans);letter-spacing:.1em}
+  .dactions .pri{background:var(--ink);color:var(--paper)}
+  .dactions .sec2{background:var(--paper-2);color:var(--ink-2);border:1px solid rgba(28,26,23,.1)}
+  /* ============ 屏3 地图 ============ */
+  .map{position:relative;flex:1;margin:6px 14px;border-radius:20px;overflow:hidden;
+    background:linear-gradient(160deg,#eae3d0 0%,#e4ddc8 55%,#dfe0d2 100%)}
+  .map svg{position:absolute;inset:0;width:100%;height:100%}
+  .map .pill{position:absolute;top:14px;left:50%;transform:translateX(-50%);white-space:nowrap;
+    background:var(--ink);color:var(--paper);border-radius:999px;padding:9px 22px;
+    font:600 13px var(--serif);letter-spacing:.2em;box-shadow:0 8px 20px rgba(28,26,23,.3)}
+  .mk{position:absolute;transform:translate(-50%,-100%)}
+  .mk b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50% 50% 50% 6px;
+    transform:rotate(-45deg);background:var(--ink);color:var(--paper);font:600 13px var(--sans);box-shadow:0 6px 14px rgba(28,26,23,.35)}
+  .mk b i{transform:rotate(45deg);font-style:normal}
+  .mk.gold b{background:var(--gold);color:var(--ink)}
+  .mk.peony b{background:var(--peony)}
+  .mk s{position:absolute;left:50%;top:100%;transform:translateX(-50%);text-decoration:none;
+    margin-top:4px;font:500 10px var(--sans);background:rgba(246,241,230,.92);border-radius:6px;padding:2px 7px;white-space:nowrap;color:var(--ink-2)}
+  .me{position:absolute;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;
+    background:#3a7bd5;border:3px solid #fff;box-shadow:0 0 0 6px rgba(58,123,213,.22)}
+  .me::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(58,123,213,.4);
+    animation:pulse 2s infinite}
+  @keyframes pulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(2.4);opacity:0}}
+  .sheet{margin:0 14px 8px;background:#fff;border-radius:18px;padding:14px 16px;
+    box-shadow:0 -6px 24px rgba(28,26,23,.08)}
+  .sheet .grab{width:40px;height:4px;border-radius:2px;background:rgba(28,26,23,.15);margin:0 auto 12px}
+  .sheet .row{display:flex;align-items:center;gap:10px;padding:7px 0}
+  .sheet .row .no{width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--paper);
+    font:600 11px/22px var(--sans);text-align:center;flex:0 0 auto}
+  .sheet .row .nm{flex:1;font:600 13px var(--serif)}
+  .sheet .row .tm{font:400 11px var(--sans);color:rgba(28,26,23,.5)}
+  .sheet .row .st{font:500 10px var(--sans);color:var(--gold);border:1px solid rgba(184,134,43,.4);
+    border-radius:6px;padding:2px 7px}
+  /* ============ 屏4 规划结果 ============ */
+  .rhead{padding:18px 18px 6px}
+  .rhead .k{font:500 11px var(--sans);letter-spacing:.35em;color:var(--gold)}
+  .rhead h2{font:600 22px var(--serif);letter-spacing:.1em;margin-top:8px}
+  .rhead h2 em{font-style:normal;color:var(--peony)}
+  .rhead .meta{margin-top:8px;font:400 12px var(--sans);color:rgba(28,26,23,.55)}
+  .tl{padding:8px 18px}
+  .tl .stop{position:relative;padding:0 0 22px 26px;border-left:2px solid rgba(184,134,43,.35);margin-left:8px}
+  .tl .stop:last-child{border-color:transparent}
+  .tl .stop::before{content:"";position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;
+    background:var(--gold);border:3px solid var(--paper);box-shadow:0 0 0 2px var(--gold)}
+  .tl .time{font:600 12px var(--sans);color:var(--gold);letter-spacing:.05em}
+  .tl h4{font:600 16px var(--serif);margin-top:3px;letter-spacing:.06em}
+  .tl p{font:400 12px/1.8 var(--sans);color:rgba(28,26,23,.6);margin-top:4px}
+  .tl .storylink{display:inline-block;margin-top:7px;font:500 11px var(--sans);color:var(--peony);
+    background:rgba(163,50,79,.08);border-radius:999px;padding:4px 12px}
+  .leg{display:flex;align-items:center;gap:8px;margin:2px 0 22px 34px;font:400 11px var(--sans);color:rgba(28,26,23,.45)}
+  .leg::before{content:"";width:2px;height:18px;background:repeating-linear-gradient(180deg,rgba(28,26,23,.3) 0 3px,transparent 3px 6px)}
+  .heart{margin:4px 18px 0;background:var(--ink);border-radius:16px;padding:16px 18px;position:relative;overflow:hidden}
+  .heart img{position:absolute;right:0;top:0;height:100%;width:44%;object-fit:cover;opacity:.5;
+    -webkit-mask-image:linear-gradient(to right,transparent,#000 60%);mask-image:linear-gradient(to right,transparent,#000 60%)}
+  .heart .k{font:500 10px var(--sans);letter-spacing:.35em;color:var(--gold-soft)}
+  .heart p{position:relative;z-index:2;margin-top:8px;font:400 13px/1.9 var(--serif);color:var(--paper)}
+  .racts{display:flex;gap:10px;padding:16px 18px}
+  .racts .btn{flex:1;text-align:center;border-radius:12px;padding:12px 0;font:600 13px var(--sans);letter-spacing:.12em}
+  .racts .p{background:var(--peony);color:#fff;box-shadow:0 8px 18px rgba(163,50,79,.3)}
+  .racts .g{background:var(--paper-2);color:var(--ink-2);border:1px solid rgba(28,26,23,.1)}
+  .stars{color:var(--gold);letter-spacing:2px;font-size:13px}
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <h1>武后巡<em>神都</em></h1>
+  <p>洛阳文旅小程序 · 页面预览</p>
+  <div class="seals">
+    <span class="seal">武周纸墨风</span><span class="seal">42景点 · 510故事</span><span class="seal">智能体实时规划</span>
+  </div>
+</header>
+
+<main class="screens">
+
+  <!-- 屏1 首页 -->
+  <div class="frame">
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>洛阳 · 12°C</span><span class="dots"><i></i><i></i><i></i></span></div>
+      <div class="hero">
+        <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=Chinese%20empress%20Wu%20Zetian%20portrait%2C%20Tang%20dynasty%20court%20painting%20style%2C%20golden%20phoenix%20robe%2C%20dignified%20expression%2C%20dark%20ink%20background%2C%20elegant%20halo%20of%20lamps&image_size=portrait_4_3" alt="武则天">
+        <div class="txt">
+          <div class="k">以朕之名 · 游你之洛阳</div>
+          <h2>武后巡<span>神都</span></h2>
+          <div class="sub">42 处景点 · 510 段掌故 · 朕一路讲给你听</div>
+        </div>
+      </div>
+      <div class="quote-card">"洛州山水，朕替你看着。<b>想去哪儿，说一声，朕为你引路。</b>"</div>
+      <div class="cta">
+        <div class="go">
+          <div><div class="t">为我规划行程</div><div class="s">读取当前位置 · 武后当场拟旨</div></div>
+          <div class="pin">引</div>
+        </div>
+      </div>
+      <div class="chips">
+        <span class="chip">半日</span><span class="chip">1日</span><span class="chip">2日</span><span class="chip">3日</span>
+        <span class="chip hot">武周人文</span><span class="chip hot">美食打卡</span><span class="chip hot">夜游</span>
+      </div>
+      <div class="sec"><h3>掌故新番</h3><a>全部故事 ›</a></div>
+      <div class="rail">
+        <div class="story">
+          <div class="im"><img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=Longmen%20Grottoes%20giant%20Buddha%20carved%20in%20limestone%20cliff%20by%20river%2C%20golden%20hour%20light%2C%20photorealistic&image_size=landscape_4_3" alt="龙门"><i>龙门石窟</i></div>
+          <div class="bd"><h4>二万贯脂粉钱，朕出的</h4><p>正史 · 可信度 高</p></div>
+        </div>
+        <div class="story">
+          <div class="im"><img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=ancient%20Chinese%20Buddhist%20temple%20courtyard%20with%20pines%20and%20yellow%20walls%2C%20White%20Horse%20Temple%20atmosphere%2C%20morning%20mist&image_size=landscape_4_3" alt="白马寺"><i>白马寺</i></div>
+          <div class="bd"><h4>薛怀义把祖庭当成了地盘</h4><p>正史 · 可信度 高</p></div>
+        </div>
+        <div class="story">
+          <div class="im"><img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=magnificent%20Tang%20dynasty%20palace%20hall%20interior%20with%20giant%20central%20wooden%20pillar%2C%20Mingtang%20palace%2C%20lanterns&image_size=landscape_4_3" alt="明堂"><i>隋唐洛阳城</i></div>
+          <div class="bd"><h4>朕亲笔写的一个字，用了日月</h4><p>正史 · 曌字新字</p></div>
+        </div>
+      </div>
+      <nav class="tabbar"><a class="on"><b>曌</b>首页</a><a><b>舆</b>地图</a><a><b>朕</b>我的</a></nav>
+    </div>
+    <div class="caption">首页<small>武则天开场白 + 智能规划入口 + 掌故推荐</small></div>
+  </div>
+
+  <!-- 屏2 景点详情 -->
+  <div class="frame">
+    <div class="phone">
+      <div class="dhero">
+        <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=White%20Horse%20Temple%20Luoyang%2C%20ancient%20Chinese%20Buddhist%20temple%20gate%20and%20courtyard%2C%20stone%20horses%2C%20incense%20smoke%2C%20cinematic%20light&image_size=landscape_16_9" alt="白马寺">
+        <div class="shade"></div>
+        <div class="back">‹</div>
+        <div class="ttl"><h2>白马寺</h2>
+          <div class="tags"><i>释源祖庭</i><i>创建 68年</i><i>瀍河区</i></div>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="on" id="tb1" onclick="sw(1)">朕 说</button>
+        <button id="tb2" onclick="sw(2)">史 载</button>
+      </div>
+      <div class="panel zshuo" id="p1">
+        <div class="bubble">这座寺比朕年长六百来岁。汉明帝梦见个金人绕殿飞，派人去西域接来两僧一匹马，<span class="hl">"寺"这个字就让佛占了</span>。朕后来叫薛怀义重修它——好嘛，他倒自封寺主，招了一千个壮和尚，气得御史当面参他，朕只能装没看见。</div>
+        <div class="gossip"><b>坊间传闻</b>小说《狄公案》说朕"以拈香为名"常住寺里——那是编的。朕来没来，史书没写，你听听就好。</div>
+        <div class="card" style="margin-top:12px">
+          <div class="top"><h4>今日掌故 · 8 段</h4><span class="badge mid">朕述 6 · 通史 2</span></div>
+          <p style="margin-top:10px">《大云经》与"弥勒下生" · 火烧明堂天堂 · 刺血画大像 · 缢杀还是殴杀 · 释教在道法之上 · 拈香游寺的八卦……</p>
+        </div>
+      </div>
+      <div class="panel hist" id="p2">
+        <div class="card">
+          <div class="top"><h4>重修白马寺，薛怀义自任寺主</h4><span class="badge high">正史 · 高</span></div>
+          <p>垂拱初年（约685），武则天令薛怀义主持重修白马寺，寺成之后他自任寺主，出入乘厩马、中官侍从，诸武朝贵匍匐礼谒，人称"薛师"。</p>
+          <blockquote>垂拱初，说则天于故洛阳城西修故白马寺，怀义自护作。寺成，自为寺主。<cite>《旧唐书》卷一百八十三 · 薛怀义</cite></blockquote>
+        </div>
+        <div class="card">
+          <div class="top"><h4>汉明帝夜梦金人</h4><span class="badge mid">正史 · 中高</span></div>
+          <p>永平年间明帝遣使西域求法，摄摩腾、竺法兰以白马驮经像至洛，敕建中国第一官办寺院。</p>
+          <blockquote>帝忽梦金人，身长一丈六尺，飞行殿前。<cite>《四十二章经序》</cite></blockquote>
+        </div>
+      </div>
+      <div class="dactions">
+        <div class="btn sec2">▶ 朕述音频（即将上线）</div>
+        <div class="btn pri">加入行程</div>
+      </div>
+    </div>
+    <div class="caption">景点详情 · 白马寺<small>「朕说 / 史载」双视角 · 可信度徽章 · 野史照妖镜</small></div>
+  </div>
+
+  <!-- 屏3 地图 -->
+  <div class="frame">
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>神都舆图</span><span class="dots"><i></i><i></i><i></i></span></div>
+      <div class="map">
+        <svg viewBox="0 0 340 460" preserveAspectRatio="none">
+          <path d="M0 300 C 90 270, 170 330, 340 290" stroke="#9db6c9" stroke-width="14" fill="none" opacity=".55"/>
+          <path d="M150 0 C 160 160, 130 320, 170 460" stroke="#9db6c9" stroke-width="10" fill="none" opacity=".4"/>
+          <text x="18" y="292" font-size="10" fill="#7d97ab" font-family="serif">洛 水</text>
+          <text x="250" y="318" font-size="10" fill="#7d97ab" font-family="serif">伊 河</text>
+          <path d="M20 120 H320 M60 40 V420 M240 40 V420 M20 200 H320" stroke="rgba(28,26,23,.10)" stroke-width="2" fill="none"/>
+          <path d="M120 380 L150 330 Q160 300 150 250 L140 180 Q138 150 160 130 L210 100"
+                stroke="#b8862b" stroke-width="3" stroke-dasharray="1 0" fill="none" opacity=".9"/>
+        </svg>
+        <div class="pill">今日路线 · 神都一日</div>
+        <div class="me" style="left:150px;top:400px"></div>
+        <div class="mk peony" style="left:120px;top:380px"><b><i>起</i></b><s>洛阳站</s></div>
+        <div class="mk" style="left:150px;top:330px"><b><i>1</i></b><s>龙门石窟</s></div>
+        <div class="mk" style="left:150px;top:250px"><b><i>2</i></b><s>关林</s></div>
+        <div class="mk" style="left:140px;top:180px"><b><i>3</i></b><s>洛阳博物馆</s></div>
+        <div class="mk gold" style="left:210px;top:100px"><b><i>4</i></b><s>洛邑古城</s></div>
+      </div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="row"><span class="no">1</span><span class="nm">龙门石窟</span><span class="tm">08:30 · 3–5h</span><span class="st">朕说 11 段</span></div>
+        <div class="row"><span class="no">2</span><span class="nm">关林</span><span class="tm">13:30 · 1.5h</span><span class="st">朕说 5 段</span></div>
+        <div class="row"><span class="no">3</span><span class="nm">洛阳博物馆</span><span class="tm">15:30 · 2h</span><span class="st">周一闭馆</span></div>
+        <div class="row"><span class="no">4</span><span class="nm">洛邑古城</span><span class="tm">18:30 · 夜游</span><span class="st">朕说 8 段</span></div>
+      </div>
+      <nav class="tabbar"><a><b>曌</b>首页</a><a class="on"><b>舆</b>地图</a><a><b>朕</b>我的</a></nav>
+    </div>
+    <div class="caption">地图 · 路线概览<small>智能体规划结果落图 · marker 直达深度游</small></div>
+  </div>
+
+  <!-- 屏4 规划结果 -->
+  <div class="frame">
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>武后拟旨中…已成</span><span class="dots"><i></i><i></i><i></i></span></div>
+      <div class="rhead">
+        <div class="k">根 据 你 的 位 置 当 场 拟 定</div>
+        <h2>为你拟的<em>神都一日</em></h2>
+        <div class="meta">起点：洛阳站 · 4 站 · 步行+打车 · 避开周一闭馆</div>
+      </div>
+      <div class="tl">
+        <div class="stop">
+          <div class="time">08:30 — 13:00</div><h4>龙门石窟</h4>
+          <p>西山进东山出，下午光线最适合卢舍那。夜游需另约。</p>
+          <span class="storylink">朕说 · 二万贯脂粉钱</span>
+        </div>
+        <div class="leg">打车 20 分钟 · 约 15 元</div>
+        <div class="stop">
+          <div class="time">13:30 — 15:00</div><h4>关林</h4>
+          <p>关羽首级葬处，忠义仁勇；顺路解决午饭（牛肉汤）。</p>
+          <span class="storylink">朕说 · 孙权送头的算计</span>
+        </div>
+        <div class="leg">地铁2号线 15 分钟</div>
+        <div class="stop">
+          <div class="time">15:30 — 17:30</div><h4>洛阳博物馆</h4>
+          <p>先看"河洛文明"搭时间轴，再上二层看五件镇馆之宝。</p>
+          <span class="storylink">朕说 · 曌特展旧事</span>
+        </div>
+        <div class="leg">打车 15 分钟</div>
+        <div class="stop">
+          <div class="time">18:30 — 21:00</div><h4>洛邑古城</h4>
+          <p>文峰塔下是新潭故道——朕开的那座漕运码头。亮灯后再走。</p>
+          <span class="storylink">朕说 · 新潭与燕菜</span>
+        </div>
+      </div>
+      <div class="heart">
+        <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=luxurious%20deep%20red%20peony%20flowers%20on%20dark%20ink%20background%2C%20Tang%20dynasty%20painting%20style%2C%20gold%20accents&image_size=landscape_4_3" alt="牡丹">
+        <div class="k">武 后 心 语</div>
+        <p>"一日看尽神都，朕当年办朝会都没你自在。洛邑古城的灯亮时，替朕望一眼文峰塔。"</p>
+      </div>
+      <div class="racts">
+        <div class="btn p">分享此旨</div>
+        <div class="btn g">重新规划</div>
+        <div class="btn g"><span class="stars">★★★★</span>☆</div>
+      </div>
+    </div>
+    <div class="caption">路线结果<small>智能体输出 · 站点绑定故事 · 分享/打分</small></div>
+  </div>
+</main>
+
+<script>
+  function sw(n){
+    document.getElementById('tb1').classList.toggle('on', n===1);
+    document.getElementById('tb2').classList.toggle('on', n===2);
+    document.getElementById('p1').classList.toggle('hide', n!==1);
+    document.getElementById('p2').classList.toggle('show', n===2);
+  }
+</script>
+</body>
+</html>
