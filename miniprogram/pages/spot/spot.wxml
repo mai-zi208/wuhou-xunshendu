@@ -1,6 +1,6 @@
 <block wx:if="{{spot}}">
   <view class="dhero">
-    <image class="bg" src="{{image}}" mode="aspectFill"></image>
+    <image class="bg" src="{{image}}" mode="aspectFill" binderror="imgError"></image>
     <view class="shade"></view>
     <view class="back" bindtap="back">‹</view>
     <view class="ttl">
@@ -36,7 +36,7 @@
         <view class="g-label">坊间传闻</view>
         <view class="ghead">
           <view class="g-title serif">{{item.title}}</view>
-          <text class="pbtn {{playingId === item.id && voicePlaying ? 'on' : ''}}"
+          <text wx:if="{{!item.noAudio}}" class="pbtn {{playingId === item.id && voicePlaying ? 'on' : ''}}"
             data-id="{{item.id}}" catchtap="playStory">{{playingId === item.id && voicePlaying ? '❚❚' : '▶'}}</text>
         </view>
         <view class="g-body serif">{{item.script || item.summary}}</view>
@@ -127,7 +127,7 @@
 
   <view class="bar-space"></view>
   <view class="bar">
-    <view class="btn ghost audio {{voicePlaying ? 'on' : ''}}" bindtap="toggleVoice">{{voicePlaying ? '❚❚ 暂停' : '朕述音频'}}</view>
+    <view wx:if="{{hasAudio}}" class="btn ghost audio {{voicePlaying ? 'on' : ''}}" bindtap="toggleVoice">{{voicePlaying ? '❚❚ 暂停' : '朕述音频'}}</view>
     <view class="btn ghost nav {{prevNode ? '' : 'off'}}" bindtap="goPrev">上一个</view>
     <view class="btn pri nav {{nextNode ? '' : 'off'}}" bindtap="goNext">下一个</view>
   </view>

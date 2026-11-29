@@ -4,13 +4,16 @@
 function spot(s) {
   if (!s) return "/assets/min4/peony.jpg";
   if (s.cover) return s.cover;
-  return "/assets/min4/" + s.id + ".jpg";
+  // 仅基础景点有逐处配图（LY-xxx）；沿路新景走 s.cover 或通用兜底
+  if (/^LY-\d{3}$/.test(s.id || "")) return "/assets/min4/" + s.id + ".jpg";
+  return "/assets/min4/peony.jpg";
 }
 
-// 地图图标目前覆盖 LY-001 ~ LY-042（与 spots 数据同步），超出范围用默认标记兜底
+// 地图图标目前覆盖 LY-001 ~ LY-042（与 spots 数据同步），其他 id 用默认标记兜底
 const MARKER_MAX = 42;
 
 function marker(id) {
+  if (!/^LY-\d{3}$/.test(String(id || ""))) return "/assets/icons48/default.png";
   const n = parseInt(String(id || "").replace(/\D/g, ""), 10);
   if (!n || n > MARKER_MAX) return "/assets/icons48/default.png";
   return "/assets/icons48/" + id + ".png";
@@ -30,5 +33,6 @@ module.exports = {
   food,
   heritage,
   hero: () => "/assets/min4/hero.jpg",
-  peony: () => "/assets/min4/peony.jpg"
+  peony: () => "/assets/min4/peony.jpg",
+  blank: () => "/assets/icons48/blank.png"
 };

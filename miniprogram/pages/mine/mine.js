@@ -1,16 +1,7 @@
 const app = getApp();
+const dyn = require("../../utils/dyn");
 const spots = require("../../data/spots").spots;
 const foods = require("../../data/food").foods;
-
-// 掌故总数：三卷合并，随数据增补自动变化
-const storyCount = [
-  require("../../data/stories-wzt"),
-  require("../../data/stories-general"),
-  require("../../data/stories-extra")
-].reduce(
-  (n, vol) => n + (vol.spots || []).reduce((m, g) => m + (g.stories || []).length, 0),
-  0
-);
 
 const FAV_KEY = "fav_spots";
 const LLM_KEY = "llm_config";
@@ -22,7 +13,7 @@ foods.forEach((f) => (FOOD_BY_ID[f.id] = f));
 
 // 收藏统一存 fav_spots：景点与美食共用，按 id 归一化展示
 function normalizeFav(id) {
-  const s = SPOT_BY_ID[id];
+  const s = SPOT_BY_ID[id] || dyn.byId(id);
   if (s) {
     return { id: id, kind: "spot", name: s.name, meta: s.district + " · " + s.visit.suggested_duration };
   }
@@ -101,28 +92,5 @@ Page({
     wx.setStorageSync(FAV_KEY, ids);
     this.setData({ favs: this.data.favs.filter((s) => s.id !== id) });
     wx.showToast({ title: "已移出我的景点", icon: "none" });
-  },
-  about() {
-    wx.showModal({
-      title: "武后巡神都",
-      content: "以武则天第一人称讲洛阳 " + spots.length + " 处景点、" + storyCount + " 段掌故与 " + foods.length + " 处美食食话；行程由智能体按你的位置当场规划。故事均标注出处与可信度，野史仅供一乐。",
-      showCancel: false, confirmText: "知道了"
-    });
-  },
-  openPrivacy() {
-    if (wx.openPrivacyContract) {
-      wx.openPrivacyContract({
-        fail: () => wx.navigateTo({ url: "/pages/privacy/privacy" })
-      });
-    } else {
-      wx.navigateTo({ url: "/pages/privacy/privacy" });
-    }
-  },
-  openSources() {
-    wx.showModal({
-      title: "内容出处与可信度",
-      content: "每条掌故均标注出处与可信度：高＝正史直证；中高/中＝史料互证或概括；低＝民间传说、小说演绎，界面以「坊间传闻」虚线框显式区分，仅供一乐。各景点「游园」页附资料来源链接，可复制查看原文。",
-      showCancel: false, confirmText: "知道了"
-    });
   }
 });

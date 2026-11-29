@@ -36,8 +36,5 @@
   </view>
 </view>
 
-<view class="card" bindtap="about"><view class="li">关于本小程序</view></view>
-<view class="card" bindtap="openPrivacy"><view class="li">隐私保护说明</view></view>
-<view class="card" bindtap="openSources"><view class="li">内容出处与可信度</view></view>
 <view style="height:calc(160rpx + var(--safe-bottom))"></view>
 <privacy />

@@ -10,12 +10,14 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const BASE = process.env.LLM_BASE_URL || "";
 const KEY = process.env.LLM_API_KEY || "";
 const MODEL = process.env.LLM_MODEL || "";
-const TIMEOUT = 20000;
+const TIMEOUT = 45000;
 
-function callLLM(messages) {
+function callLLM(messages, maxTokens, temperature) {
   return new Promise((resolve, reject) => {
     const url = new URL(BASE.replace(/\/$/, "") + "/chat/completions");
-    const body = JSON.stringify({ model: MODEL, temperature: 0.7, messages });
+    const bodyObj = { model: MODEL, temperature: temperature || 0.7, messages };
+    if (maxTokens) bodyObj.max_tokens = maxTokens;
+    const body = JSON.stringify(bodyObj);
     const mod = url.protocol === "http:" ? http : https;
     const req = mod.request(
       {
@@ -69,6 +71,8 @@ exports.main = async (event) => {
 
   const system = (event && event.system) || "";
   const user = (event && event.user) || "";
+  const maxTokens = (event && event.max_tokens) || 0;
+  const temperature = (event && event.temperature) || 0.7;
   const messages = [
     { role: "system", content: system },
     { role: "user", content: user }
@@ -76,9 +80,11 @@ exports.main = async (event) => {
 
   for (let i = 0; i < 2; i++) {
     try {
-      const text = await callLLM(messages);
-      const route = extractJSON(text);
-      if (route && Array.isArray(route.days) && route.days.length) return { route };
+      const text = await callLLM(messages, maxTokens, temperature);
+      const obj = extractJSON(text);
+      // 规划：带 days 的路线；沿路新景：其他约定 JSON（如 spot/stories、picks）
+      if (obj && Array.isArray(obj.days) && obj.days.length) return { route: obj };
+      if (obj) return { data: obj };
     } catch (e) {
       // 继续下一次尝试
     }

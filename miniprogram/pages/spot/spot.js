@@ -8,6 +8,7 @@ const tour = require("../../utils/tour");
 const media = require("../../utils/media");
 const recent = require("../../utils/recent");
 const voice = require("../../utils/voice");
+const dyn = require("../../utils/dyn");
 
 const FAV_KEY = "fav_spots";
 const NOTES_KEY = "spot_notes";
@@ -17,7 +18,9 @@ spots.forEach((s) => (ID_BY_NAME[s.name] = s.id));
 
 // 附近景点只给数据里能对上号的，对不上则置灰
 function nearbyOf(spot) {
-  return (spot.nearby || []).map((name) => ({ name, id: ID_BY_NAME[name] || "" }));
+  const dynIds = {};
+  dyn.spots().forEach((s) => (dynIds[s.name] = s.id));
+  return (spot.nearby || []).map((name) => ({ name, id: ID_BY_NAME[name] || dynIds[name] || "" }));
 }
 
 function badge(reliability) {
@@ -55,22 +58,27 @@ Page({
     noteText: "",
     noteImgs: [],
     playingId: "",
-    voicePlaying: false
+    voicePlaying: false,
+    hasAudio: false
   },
   onLoad(q) {
-    const spot = spots.find((s) => s.id === q.id);
+    const spot = spots.find((s) => s.id === q.id) || dyn.byId(q.id);
     const ws = (wzt.find((s) => s.id === q.id) || {}).stories || [];
     const gs = (gen.find((s) => s.id === q.id) || {}).stories || [];
     const es = (extra.find((s) => s.id === q.id) || {}).stories || [];
+    const ds = dyn.storiesOf(q.id);
     const stories = []
       .concat(ws.map((s) => Object.assign({}, s, { vol: "武则天卷" })))
       .concat(gs.map((s) => Object.assign({}, s, { vol: "通史卷" })))
       .concat(es.map((s) => Object.assign({}, s, { vol: "掌故补卷" })))
+      .concat(ds.map((s) => Object.assign({}, s, { vol: "沿路新景" })))
       .map((s) =>
         Object.assign({}, s, {
           cls: badge(s.reliability),
           script: s.script || "",
-          gossip: isGossip(s)
+          gossip: isGossip(s),
+          // 沿路新景不生成音频，隐藏对应播放按钮
+          noAudio: s.vol === "沿路新景"
         })
       );
 
@@ -104,7 +112,8 @@ Page({
       image: spot ? image.spot(spot) : "",
       total: stories.length,
       wztCount: ws.length,
-      genCount: gs.length + es.length,
+      genCount: gs.length + es.length + ds.length,
+      hasAudio: !!(ws.length || gs.length || es.length),
       stories,
       nearby: spot ? nearbyOf(spot) : [],
       fav: !!spot && favs.indexOf(spot.id) >= 0,
@@ -128,6 +137,7 @@ Page({
   onUnload() { voice.unbind(); voice.stop(); },
   sw(e) { this.setData({ tab: +e.currentTarget.dataset.t }); },
   back() { wx.navigateBack({ delta: 1 }); },
+  imgError() { this.setData({ image: image.peony() }); },
   goNearby(e) {
     const id = e.currentTarget.dataset.id;
     if (!id) {

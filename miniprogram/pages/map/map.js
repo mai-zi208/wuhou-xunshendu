@@ -8,11 +8,26 @@ const foods = require("../../data/food").foods;
 const image = require("../../utils/image");
 const agent = require("../../utils/agent");
 const pathUtil = require("../../utils/path");
+const dyn = require("../../utils/dyn");
+const geo = require("../../utils/geo");
 
 const SPOT_BY_ID = {};
 spots.forEach((s) => (SPOT_BY_ID[s.id] = s));
 const FOOD_BY_ID = {};
 foods.forEach((f) => (FOOD_BY_ID[f.id] = f));
+
+// 基础景点 + 沿路新景
+function allSpots() {
+  return spots.concat(dyn.spots());
+}
+function spotById(id) {
+  return SPOT_BY_ID[id] || dyn.byId(id);
+}
+function coordOf(id) {
+  const d = dyn.byId(id);
+  if (d && Array.isArray(d.coords)) return d.coords;
+  return coords[id];
+}
 
 // 掌故索引：优先武则天卷，再通史卷、补充卷
 const STORY_BY_SPOT = {};
@@ -48,6 +63,11 @@ function legText(a, b) {
 }
 
 function pad2(n) { return String(n).padStart(2, "0"); }
+// 地图标记用景点首字，不再加载景点图片
+function firstChar(name) {
+  const s = String(name || "").trim();
+  return s ? s.charAt(0) : "景";
+}
 function addMin(t, m) {
   const p = String(t || "09:00").split(":");
   let v = (+p[0] || 9) * 60 + (+p[1] || 0) + m;
@@ -104,22 +124,34 @@ Page({
 
   // ---- 概览：圆形景点图 + 历史行程 ----
   showOverview() {
-    const list = spots.filter((s) => coords[s.id]);
+    const list = allSpots().filter((s) => coordOf(s.id));
     this._markerSpotIds = {};
     const markers = list.map((s, i) => {
       this._markerSpotIds[i] = s.id;
-      const c = coords[s.id];
+      const c = coordOf(s.id);
       return {
         id: i,
         longitude: c[0],
         latitude: c[1],
-        width: 46,
-        height: 46,
-        iconPath: image.marker(s.id)
+        width: 1,
+        height: 1,
+        iconPath: image.blank(),
+        label: {
+          content: firstChar(s.name),
+          fontSize: 12,
+          color: PAPER,
+          bgColor: INK,
+          borderRadius: 12,
+          padding: 6,
+          textAlign: "center",
+          anchorX: 0,
+          anchorY: 0
+        }
       };
     });
     this.setData({
       markers,
+      spotTotal: allSpots().length,
       polyline: [],
       route: null,
       stops: [],
@@ -145,7 +177,7 @@ Page({
         const days = h.route.days;
         const total = days.reduce((a, d) => a + ((d.stops || []).length), 0);
         const names = ((days[0] || {}).stops || [])
-          .map((s) => s.name || (SPOT_BY_ID[s.spot_id] || {}).name || "")
+          .map((s) => s.name || (spotById(s.spot_id) || {}).name || "")
           .filter(Boolean);
         const title = names.length
           ? names.slice(0, 3).join(" → ") + (names.length > 3 ? " 等" : "")
@@ -185,6 +217,12 @@ Page({
     });
   },
   // ---- 路线展示 ----
+  // 后台补景完成后刷新当前路线，保留当前日期与游览状态以外的视图
+  refreshRoute(route, added) {
+    if (!route || !Array.isArray(route.days) || !route.days.length) return;
+    this.setData({ touring: false, tourNo: 0 });
+    this.showRoute(route, true);
+  },
   showRoute(route, keepDay) {
     if (!route || !Array.isArray(route.days) || !route.days.length) return this.showOverview();
     app.globalData.route = route;
@@ -203,16 +241,19 @@ Page({
     if (!route) return;
     const day = route.days[idx] || {};
     const raw = day.stops || [];
+    // 出发点（仅首日展示）：线从当前位置起画
+    const start = idx === 0 && route.start && isFinite(route.start.latitude) && isFinite(route.start.longitude)
+      ? route.start : null;
     const stops = raw.map((st, i) => {
-      const s = SPOT_BY_ID[st.spot_id] || {};
-      const story = STORY_BY_SPOT[st.spot_id];
+      const s = spotById(st.spot_id) || {};
+      const story = STORY_BY_SPOT[st.spot_id] || dyn.storiesOf(st.spot_id)[0] || null;
       return {
         spot_id: st.spot_id,
         name: st.name || s.name || "",
         arrive: st.arrive || "",
         leave: st.leave || "",
         tip: (s.tips && s.tips[0]) || st.note || "",
-        storyCount: agent.storyCount[st.spot_id] || 0,
+        storyCount: (agent.storyCount[st.spot_id] || 0) + dyn.storiesOf(st.spot_id).length,
         storyTitle: story ? story.title : "",
         no: i + 1,
         isFirst: i === 0,
@@ -260,8 +301,8 @@ Page({
         let text = "";
         if (llm && llm.min) text = (llm.mode || "") + " " + llm.min + " 分钟";
         else {
-          const a = coords[stops[prevStop].spot_id];
-          const c = coords[stops[i].spot_id];
+          const a = coordOf(stops[prevStop].spot_id);
+          const c = coordOf(stops[i].spot_id);
           if (a && c) text = legText({ latitude: a[1], longitude: a[0] }, { latitude: c[1], longitude: c[0] });
         }
         if (text) timeline.push({ type: "leg", key: "leg-" + prevStop, text });
@@ -270,12 +311,47 @@ Page({
       prevStop = i;
     });
 
+    // 出发段：从当前位置到首站
+    if (start) {
+      const c0 = stops[0] ? coordOf(stops[0].spot_id) : null;
+      let text = "从当前位置出发";
+      if (c0) {
+        text += " · " + legText(
+          { latitude: start.latitude, longitude: start.longitude },
+          { latitude: c0[1], longitude: c0[0] }
+        );
+      }
+      timeline.unshift({ type: "start", key: "start", text: text });
+    }
+
     // 地图 marker：圆形景点图 + 序号角标
     const pts = [];
     const markers = [];
     this._markerSpotIds = {};
+    if (start) {
+      pts.push({ longitude: start.longitude, latitude: start.latitude });
+      markers.push({
+        id: 900,
+        longitude: start.longitude,
+        latitude: start.latitude,
+        width: 1,
+        height: 1,
+        iconPath: image.blank(),
+        label: {
+          content: "起",
+          fontSize: 12,
+          color: PAPER,
+          bgColor: PEONY,
+          borderRadius: 12,
+          padding: 6,
+          textAlign: "center",
+          anchorX: 0,
+          anchorY: 0
+        }
+      });
+    }
     stops.forEach((st, i) => {
-      const c = coords[st.spot_id];
+      const c = coordOf(st.spot_id);
       if (!c) return;
       pts.push({ longitude: c[0], latitude: c[1] });
       this._markerSpotIds[i] = st.spot_id;
@@ -283,19 +359,46 @@ Page({
         id: i,
         longitude: c[0],
         latitude: c[1],
-        width: 44,
-        height: 44,
-        iconPath: image.marker(st.spot_id),
+        width: 1,
+        height: 1,
+        iconPath: image.blank(),
         label: {
-          content: String(st.no),
-          fontSize: 10,
+          content: firstChar(st.name),
+          fontSize: 12,
           color: PAPER,
           bgColor: st.isFirst ? PEONY : st.isLast ? GOLD : INK,
-          borderRadius: 9,
-          padding: 3,
+          borderRadius: 12,
+          padding: 6,
           textAlign: "center",
-          anchorX: 18,
-          anchorY: -30
+          anchorX: 0,
+          anchorY: 0
+        }
+      });
+    });
+
+    // 用餐点单独标记，避免折线绕去餐厅却不显示原因
+    this._mealMarkerIds = {};
+    meals.forEach((m, i) => {
+      if (!m.longitude || !m.latitude) return;
+      const mid = 950 + i;
+      if (m.id) this._mealMarkerIds[mid] = m.id;
+      markers.push({
+        id: mid,
+        longitude: m.longitude,
+        latitude: m.latitude,
+        width: 1,
+        height: 1,
+        iconPath: image.blank(),
+        label: {
+          content: "餐",
+          fontSize: 12,
+          color: PAPER,
+          bgColor: GOLD,
+          borderRadius: 12,
+          padding: 6,
+          textAlign: "center",
+          anchorX: 0,
+          anchorY: 0
         }
       });
     });
@@ -304,15 +407,15 @@ Page({
       ? [{ points: pts, color: GOLD + "FF", width: 4, dottedLine: false, arrowLine: true }]
       : [];
 
-    // 沿路折线：按时间顺序把景点与美食串成路径节点，异步换成高德路网折线
-    const pathNodes = timeline
-      .filter((x) => x.type === "stop" || x.type === "meal")
-      .map((x) =>
-        x.type === "stop"
-          ? { longitude: (coords[x.spot_id] || [])[0] || 0, latitude: (coords[x.spot_id] || [])[1] || 0 }
-          : { longitude: x.longitude || 0, latitude: x.latitude || 0 }
-      )
-      .filter((n) => n.longitude && n.latitude);
+    // 主路线只串景点；用餐点单独用“餐”标记，不再把折线拉去餐厅
+    const pathNodes = (start ? [{ longitude: start.longitude, latitude: start.latitude }] : []).concat(
+      timeline
+        .filter((x) => x.type === "stop")
+        .map((x) => {
+          const c = coordOf(x.spot_id) || [];
+          return { longitude: c[0] || 0, latitude: c[1] || 0 };
+        })
+    ).filter((n) => n.longitude && n.latitude);
     const pathLegs = [];
     for (let i = 0; i < pathNodes.length - 1; i++) {
       const a = pathNodes[i];
@@ -332,6 +435,15 @@ Page({
         : { type: "spot", id: x.spot_id, key: x.key, name: x.name })
       .filter((n) => n.id);
 
+    const fitPoints = pts.slice();
+    meals.forEach((m) => {
+      if (m.longitude && m.latitude) fitPoints.push({ longitude: m.longitude, latitude: m.latitude });
+    });
+    const bb = geo.bbox(fitPoints);
+    const scale = bb && fitPoints.length >= 2
+      ? geo.mercatorZoom(Math.max(800, 1.6 * bb.spanM), 360, bb.center.lat)
+      : 14;
+
     this.setData({
       stops,
       timeline,
@@ -342,9 +454,12 @@ Page({
       dayIndex: idx,
       latitude: pts[0] ? pts[0].latitude : 34.66,
       longitude: pts[0] ? pts[0].longitude : 112.47,
-      scale: 11,
+      scale: scale,
       shareImg: ""
-    }, () => this.drawShare());
+    }, () => {
+      this.drawShare();
+      this.fitRoute(fitPoints);
+    });
 
     // 取路网折线：成功则替换直连，失败保持虚线直连
     const token = (this._pathToken || 0) + 1;
@@ -367,9 +482,22 @@ Page({
       });
     }
   },
+  // 按路线外接框自动缩放，避免老城内多个景点叠在一起
+  fitRoute(points) {
+    if (!points || points.length < 2 || typeof wx.createMapContext !== "function") return;
+    try {
+      if (!this._mapCtx) this._mapCtx = wx.createMapContext("map", this);
+      this._mapCtx.includePoints({
+        points: points.map((p) => ({ latitude: p.latitude, longitude: p.longitude })),
+        padding: [90, 60, 90, 60]
+      });
+    } catch (e) {}
+  },
   tapMarker(e) {
     const id = (this._markerSpotIds || {})[e.detail.markerId];
-    if (id) wx.navigateTo({ url: "/pages/spot/spot?id=" + id });
+    if (id) return wx.navigateTo({ url: "/pages/spot/spot?id=" + id });
+    const mealId = (this._mealMarkerIds || {})[e.detail.markerId];
+    if (mealId) wx.navigateTo({ url: "/pages/food/food?id=" + mealId });
   },
   tapStop(e) {
     wx.navigateTo({ url: "/pages/spot/spot?id=" + e.currentTarget.dataset.id });
@@ -531,7 +659,7 @@ Page({
     if (!route) return;
     const used = {};
     route.days.forEach((d) => (d.stops || []).forEach((s) => (used[s.spot_id] = true)));
-    const list = spots.filter((s) => !used[s.id]).map((s) => ({
+    const list = allSpots().filter((s) => !used[s.id]).map((s) => ({
       id: s.id, name: s.name, district: s.district, category: s.category
     }));
     this.setData({ pickerOpen: true, pickerList: list });
@@ -539,7 +667,7 @@ Page({
   closeAddSpot() { this.setData({ pickerOpen: false }); },
   addSpot(e) {
     const id = e.currentTarget.dataset.id;
-    const s = SPOT_BY_ID[id];
+    const s = spotById(id);
     const route = this.data.route;
     if (!s || !route) return;
     const day = route.days[this.data.dayIndex];

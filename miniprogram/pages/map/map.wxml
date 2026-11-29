@@ -4,7 +4,7 @@
     latitude="{{latitude}}" longitude="{{longitude}}" scale="{{scale}}"
     markers="{{markers}}" polyline="{{polyline}}" show-location
     enable-scroll="{{true}}" enable-zoom="{{true}}" enable-rotate="{{false}}"
-    bindmarkertap="tapMarker"></map>
+    bindmarkertap="tapMarker" bindlabeltap="tapMarker"></map>
 
   <view class="pill serif">{{route ? '第 ' + (dayIndex + 1) + ' 日 · ' + stops.length + ' 站' : '神都舆图 · ' + spotTotal + ' 景点'}}</view>
 

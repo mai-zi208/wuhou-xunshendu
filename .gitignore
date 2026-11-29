@@ -1,0 +1,9 @@
+# 本地密钥（复制 config.local.example.js 后填写）
+miniprogram/utils/config.local.js
+
+# 临时产物 / 调试截图 / POC 输出
+tools/tmp/
+
+# 依赖
+node_modules/
+cloudfunctions/*/node_modules/

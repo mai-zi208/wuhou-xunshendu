@@ -1,6 +1,7 @@
 // 游览顺序：路线存在时按“景点 + 美食”的时间顺序串起来；否则按对应列表顺序。
 const spots = require("../data/spots").spots;
 const foods = require("../data/food").foods;
+const dyn = require("./dyn");
 
 function routeNodes(route) {
   if (!route || !Array.isArray(route.days) || !route.days.length) return null;
@@ -30,7 +31,7 @@ function listFor(currentId, currentType, fallbackType) {
   const nodes = routeNodes(route);
   if (nodes && nodes.some((n) => n.id === currentId && n.type === currentType)) return nodes;
   if (fallbackType === "food") return foods.map((f) => ({ type: "food", id: f.id }));
-  return spots.map((s) => ({ type: "spot", id: s.id }));
+  return spots.concat(dyn.spots()).map((s) => ({ type: "spot", id: s.id }));
 }
 
 function neighbors(currentId, currentType, fallbackType) {
