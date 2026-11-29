@@ -1,9 +1,9 @@
 # 路线链路算法设计（地理空间感知 / 起终点标定 / 沿线嗅探 / 看点选择 / 内容生成）
 
-> 状态：设计稿 v2（2026-11-29），未实现。
+> 状态：设计稿 v2（2026-11-29）｜ **实施中**：几何层、排序、沿线扫描、路径折线已落地；选点打分（`select.js`）、静态图（`glance.js`）、回放工具（`tools/replay.js`）尚未实现。
 > 目标：把「一次路线生成」从“LLM 一步到位”拆成可验证的算法管道。
 > 决策部分由确定性算法完成，LLM 只负责措辞、理由与讲解。
-> 关联代码：`miniprogram/utils/agent.js`、`explore.js`、`path.js`、`coords.js`、`pages/map/map.js`、`cloudfunctions/plan/index.js`。
+> 关联代码：`miniprogram/utils/agent.js`、`geo.js`、`spatial.js`、`order.js`、`explore.js`、`path.js`、`coords.js`、`pages/map/map.js`、`cloudfunctions/plan/index.js`。
 
 **v2 整理说明**
 
@@ -44,6 +44,8 @@
 | 内容生成 | `composeSpot()` 必应 RSS + 两轮 LLM，故事不足 4 段就整条丢弃 | 检索为空仍硬写（幻觉风险）；引文不可核验；无缓存版本号与负缓存；失败成本白花 |
 
 核心结论：**把选点从 LLM 手里拿回来**，改为“硬过滤 → 打分 → 背包 → 多样性”的确定性流程。
+
+> 说明：上表为 v2 设计前的现状。截至 2026-11-29，`geo.js` / `order.js` / `explore.js` / `path.js` 已按本设计改造并接入；`select.js`（选点打分）与 `glance.js`（静态图）仍维持原状。
 
 ---
 
@@ -529,18 +531,18 @@ LLM 只在 `u` 相差 5% 以内的并列项做裁决，并为入选点写一句�
 
 ## 8. 代码落点
 
-| 新增 / 改动 | 内容 |
-|---|---|
-| 新增 `miniprogram/utils/geo.js` | 统一 GCJ-02、`haversine` / `bearing` / `turnAngle`、网格 `GeoIndex`、定位中位数、市域判定 |
-| 新增 `miniprogram/utils/spatial.js` | 视野终点公式、弧长投影、左右判定、简报拼装、Douglas-Peucker 简化 |
-| 新增 `miniprogram/utils/glance.js` | 静态图 URL 生成、串行队列、7 天缓存、降级（可选开关） |
-| ✅ 新增 `miniprogram/utils/order.js` | 极角扫描 + 凸包首站 + 2-opt / Or-opt，替换 `anchorStart()` |
-| 新增 `miniprogram/utils/select.js` | 特征打分 + 背包 + MMR（纯函数） |
-| ✅ 改 `miniprogram/utils/explore.js` | 弧长扫描 + 按天分组 + 200ms 请求间隔 + 早停 |
-| ✅ 改 `miniprogram/utils/path.js` | 新增 `routeDetails` / `getCachedPaths` / `roadsFromSteps`；`routePaths` 兼容舆图 |
-| 改 `miniprogram/utils/agent.js` | `planRoute()` 接入起点/终点/简报；`enrichRoute()` 用 `select.js`；`composeSpot()` 加证据闸门与事实校验 |
-| 新增 `tools/spatial-poc.js` | 给定起点/预算，输出简报 + 两张图，供人工核对 |
-| 新增 `tools/replay.js` | 固定输入回放，断言第 9 节指标 |
+| 代码 | 内容 | 状态 |
+|---|---|---|
+| `miniprogram/utils/geo.js` | 统一 GCJ-02、`haversine` / `bearing` / `turnAngle`、网格 `GeoIndex`、定位中位数、市域判定 | ✅ 已实现并接入 |
+| `miniprogram/utils/spatial.js` | 视野终点公式、弧长投影、左右判定、简报拼装、Douglas-Peucker 简化 | ✅ 已实现；`pickViewEnd` 目前仅 POC 使用 |
+| `miniprogram/utils/glance.js` | 静态图 URL 生成、串行队列、7 天缓存、降级（可选开关） | ❌ 未实现（仅在附录 A 实测过静态图接口） |
+| `miniprogram/utils/order.js` | 极角扫描 + 凸包首站 + 2-opt / Or-opt，替换 `anchorStart()` | ✅ 已实现并接入 `planRoute()` |
+| `miniprogram/utils/select.js` | 特征打分 + 背包 + MMR（纯函数） | ❌ 未实现；`enrichRoute()` 仍用 `filterPayload()` + LLM 挑选 |
+| `miniprogram/utils/explore.js` | 弧长扫描 + 按天分组 + 200ms 请求间隔 + 早停 | ✅ 已实现并接入 |
+| `miniprogram/utils/path.js` | `routeDetails` / `getCachedPaths` / `roadsFromSteps`；`routePaths` 兼容舆图 | ✅ 已实现 |
+| `miniprogram/utils/agent.js` | `planRoute()` 接入起点/终点/简报；`enrichRoute()` 用 `select.js`；`composeSpot()` 加证据闸门与事实校验 | ⚠️ 部分：起点吸附与排序已接入；选点仍交 LLM；证据闸门与事实校验未实现 |
+| `tools/spatial-poc.js` | 给定起点/预算，输出简报 + 两张图，供人工核对 | ✅ 可用（输出目录自动创建） |
+| `tools/replay.js` | 固定输入回放，断言第 9 节指标 | ❌ 未实现 |
 
 POC 运行：
 
@@ -594,10 +596,10 @@ node tools/spatial-poc.js --start=112.4700,34.6600 --budget=120 --mode=walking -
 3. ✅ **沿线扫描**：`path.js` 输出折线 + 道路段 + 时长（7 天缓存），
    `explore.js` 沿真实路网按天分组弧长采样；已接入 `enrichRoute()`。
    实测 1 段 1.7km 路线：5 次请求、18 个候选，二次路径调用命中缓存。
-4. **选点**：`select.js` 取代 `filterPayload()`，LLM 只写理由。
-5. **内容生成**：证据闸门 + 事实校验 + 正负缓存。
-6. **L1 图（可选）**：`glance.js` 静态图开关，失败不影响主链路。
-7. **验收**：`tools/replay.js` 跑第 9 节指标，再做一天真机跟走。
+4. ❌ **选点**：`select.js` 取代 `filterPayload()`，LLM 只写理由 —— 未开始。
+5. ❌ **内容生成**：证据闸门 + 事实校验 + 正负缓存 —— 未开始。
+6. ❌ **L1 图（可选）**：`glance.js` 静态图开关 —— 未开始，静态图接口已在附录 A 实测。
+7. ❌ **验收**：`tools/replay.js` 跑第 9 节指标 —— 未开始。
 
 ---
 

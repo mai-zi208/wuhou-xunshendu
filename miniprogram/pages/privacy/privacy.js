@@ -1,3 +1,5 @@
+// 隐私说明页：展示并支持一键复制隐私保护全文。
+// 首次启动的授权弹窗在 components/privacy；本页文案需与 app.json 的权限声明、SUBMISSION.md 保持一致。
 Page({
   copyAll() {
     const t = this.data.text;

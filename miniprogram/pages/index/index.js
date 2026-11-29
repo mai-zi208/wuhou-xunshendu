@@ -1,3 +1,6 @@
+// 首页：开场白、最近观看手风琴、景点轮播、美食与风物入口、天数/主题选择与「为我规划行程」。
+// 规划链路：隐私与定位 → agent.planRoute（云函数 → 直连 → 离线兜底）→ 跳舆图 → agent.enrichRoute 后台补景。
+// 数据来源：data/spots、三卷故事、food、heritage，以及本机沿路新景（utils/dyn.js）。
 const app = getApp();
 const agent = require("../../utils/agent");
 const config = require("../../utils/config");

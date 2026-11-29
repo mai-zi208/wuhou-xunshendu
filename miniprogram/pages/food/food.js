@@ -1,3 +1,6 @@
+// 美食详情页：单店介绍、食话列表、朕述播放、收藏、上下站跳转与「我的感想」。
+// 数据来源：data/food.js（POI + 本店食话）、data/food-stories.js（同类食话卷）、data/spots.js（附近景点）。
+// 食话合并规则：本店食话在前，所属类别的 12 段同类食话在后，保证单店内容足够。
 const app = getApp();
 const foods = require("../../data/food").foods;
 const groups = require("../../data/food-stories").groups;
@@ -8,6 +11,7 @@ const media = require("../../utils/media");
 const recent = require("../../utils/recent");
 const voice = require("../../utils/voice");
 
+// 附近景点按 id 建索引，避免模板渲染时反复遍历
 const SPOT_BY_ID = {};
 spots.forEach((s) => (SPOT_BY_ID[s.id] = s));
 
@@ -102,6 +106,7 @@ Page({
     wx.setNavigationBarTitle({ title: food.name });
   },
   onShow() {
+    // 页面可见时订阅播放状态；onHide/onUnload 解绑，避免多个页面同时响应播放事件
     voice.bind((st) => this.setData({ playingId: st.id, voicePlaying: st.playing }), () => {
       wx.showToast({ title: "这段音频还没准备好", icon: "none" });
     });
@@ -216,6 +221,7 @@ Page({
       return;
     }
     const original = (this.data.note && this.data.note.images) || [];
+    // 只把新选且未落盘的临时路径转成持久路径，已保存过的图片不重复处理
     const todo = imgs.filter((p) => original.indexOf(p) < 0 && !/^wxfile:\/\/usr/.test(p) && !/^https?:\/\/usr/.test(p));
     if (!todo.length) return this.commitNote(id, text, imgs);
 

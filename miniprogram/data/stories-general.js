@@ -1,3 +1,5 @@
+// 通史卷：覆盖 23 处核心景点的 102 条非武则天主题故事，字段与武则天卷一致。
+// 与 stories-wzt.js、stories-extra*.js 一起按 spot.id 合并展示，每个景点合计不少于 12 段。
 module.exports={
   "meta": {
     "title": "洛阳景点故事集·通史补充卷",

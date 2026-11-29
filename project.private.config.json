@@ -1,5 +1,5 @@
 {
-  "libVersion": "3.18.1",
+  "libVersion": "3.18.0",
   "projectname": "wuhou-xunshendu",
   "setting": {
     "urlCheck": false,
@@ -13,10 +13,10 @@
     "useStaticServer": false,
     "useLanDebug": false,
     "showES6CompileOption": false,
-    "compileHotReLoad": true,
+    "compileHotReLoad": false,
     "useGlassEaselForWxml": false,
     "checkInvalidKey": true,
-    "ignoreDevUnusedFiles": true,
+    "ignoreDevUnusedFiles": false,
     "bigPackageSizeSupport": false
   }
 }

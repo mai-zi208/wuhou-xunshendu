@@ -1,2 +1,0 @@
-<view style="background:#1c1a17;color:#f6f1e6;padding:20px;font-size:18px">诊断页渲染成功</view>
-<view style="padding:20px;color:#a3324f;font-size:16px">若能看到上面两行黑/红文字，说明环境正常，问题在主项目文件内。</view>

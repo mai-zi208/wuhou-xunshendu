@@ -1,3 +1,7 @@
+// 洛阳景点基础数据集：42 处（42 = LY-001 ~ LY-042），v1.1。
+// 字段契约：id / name / category / district / era / must_see / summary / history /
+//           highlights[] / visit{ticket,hours,suggested_duration,transport} / tips[] / nearby[] / sources[]。
+// 坐标不在本文件，统一放 utils/coords.js（GCJ-02）；门票与开放时间为 2026 年 11 月整理口径，出行前以官方公告为准。
 module.exports={
   "meta": {
     "title": "洛阳历史文化与自然人文景点数据集",
