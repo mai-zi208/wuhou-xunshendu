@@ -20,6 +20,7 @@
 <view class="sheet">
   <block wx:if="{{route}}">
     <view class="grab"></view>
+    <view wx:if="{{locFallback}}" class="locnote">未取到定位 · 已按{{locLabel}}起算，开启定位后重新拟旨会更准</view>
 
     <view wx:if="{{dayTabs.length > 1}}" class="days">
       <view wx:for="{{dayTabs}}" wx:key="i"

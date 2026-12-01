@@ -1,114 +1,73 @@
 /**
- * ============================================================
- *         app.js —— 小程序的「总入口」文件（全局逻辑）
- * ============================================================
- *
- * 【这个文件是干什么的？】
- * 每个微信小程序有且只有一个 app.js，它是入口文件。用户在微信里第一次打开
- * 小程序时（冷启动），微信会执行这里的 App({...})，它负责：
- *   1. 定义「全局数据」globalData —— 其他所有页面都能读写的共享变量（页面之间是无法读写对方的数据）
- *   2. 执行「启动时的一次性初始化」—— 比如量屏幕、监听网络、初始化云开发
- *
- * 【生命周期函数是什么？】
- * onLaunch 是小程序的「生命周期回调」之一——由微信在特定时机自动调用，
- * 我们不需要（也不能）自己调用它：
- *   onLaunch  → 小程序初始化完成时触发，整个启动过程只执行一次
- *   onShow    → 小程序从后台切到前台时触发（本文件没用到）
- *   onHide    → 小程序从前台切到后台时触发（本文件没用到）
+ * app.js —— 小程序入口：定义所有页面共享的 globalData，onLaunch 冷启动时执行一次初始化。
+ * config.useCloud 为真时用 config.cloudEnv 初始化云开发（大模型密钥留在云函数，不进小程序包）。
+ * 冷启动从本地缓存 "active_route" 恢复上次路线；days 为非空数组才算有效路线。
  */
 
 const config = require("./utils/config");
 
 App({
-  // ==========================================================
-  // 1. 全局数据（所有页面共享的「公共黑板」）
-  // ==========================================================
   globalData: {
-    route: null,      // 智能体规划出来的完整行程（对象结构见 utils/agent.js）；null 表示还没规划
-    location: null,   // 用户当前定位，格式 { latitude: 纬度, longitude: 经度 }；null 表示还没拿到
-    safeTop: 20,      // 顶部状态栏（显示时间、电量那条）的高度，单位 px，默认 20 是兜底值
-    safeBottom: 0,    // 底部安全区（全面屏底部的小横条）高度，单位 px
-    netOk: true       // 当前是否有网络；断网时页面会提示用户并走离线兜底逻辑
+    route: null,
+    location: null,
+    safeTop: 20,
+    safeBottom: 0,
+    netOk: true,
+    privacyResolve: null,
+    privacyComp: null
   },
 
-  // ==========================================================
-  // 2. onLaunch：冷启动时执行一遍（整个小程序生命周期只跑一次）
-  // ==========================================================
   onLaunch() {
-    //--------------------------------------------------------------------
-    // 2.1 获取屏幕「安全区」信息: 
-    // 因为不同手机的状态栏高度、底部横条高度都不一样，
-    // 为了避免自定义的头部/底部按钮被系统遮挡，要把量出来的高度存进 globalData，
-    // 各页面布局时用它们做上下留白。
-    //--------------------------------------------------------------------
+    // 开启 __usePrivacyCheck__ 后，隐私接口（定位、相册等）会把授权请求交给应用；
+    // 不注册这个监听，请求既不成功也不失败，直接挂死（真机上实测如此）。
+    // 注册后由自建 privacy 弹窗接管：同意 → resolve confirm:true，接口继续；拒绝 → confirm:false。
+    if (wx.onNeedPrivacyAuthorization) {
+      wx.onNeedPrivacyAuthorization((resolve) => {
+        this.globalData.privacyResolve = resolve;
+        const comp = this.globalData.privacyComp;
+        if (comp && comp.show) {
+          comp.show();
+          return;
+        }
+        // 当前页没挂 privacy 组件：宁可判为拒绝快速失败，也别让调用方无限等待
+        // resolve 必须用官方事件格式，否则接口会一直 pending
+        this.globalData.privacyResolve = null;
+        resolve({ event: "disagree" });
+      });
+    }
     let info = null;
     try {
       info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
-      //|==>wx.getWindowInfo() 是较新的 API，信息更全；
-      //    老版本微信没有它，就退回用 wx.getSystemInfoSync()（同步获取系统信息），
-      //    这种「新 API 优先、旧 API 兜底」的写法在小程序开发里很常见。
     } catch (e) {
       try { info = wx.getSystemInfoSync(); } catch (e2) { info = null; }
-      //|==>万一新 API 抛异常（某些机型兼容性问题），再试一次旧 API；
-      //    还失败就放弃，让 info 保持 null，后面用默认值兜底。
     }
 
     if (info) {
       this.globalData.safeTop = info.statusBarHeight || 20;
-      //|==>顶部：直接取状态栏高度；取不到就用默认值 20
       const sa = info.safeArea;
       this.globalData.safeBottom = sa ? Math.max(0, (info.screenHeight || 0) - sa.bottom) : 0;
-      //|==>底部：屏幕总高度减去安全区的下边界 = 底部横条（Home Indicator）占的高度。
-      //    Math.max(0, ...) 是防止算出负数（有些模拟器数据不准）。
     }
 
-    // ----------------------------------------------------------
-    // 2.2 监听网络状态
-    // 本项目的「智能体路线规划」需要联网调大模型，断网时要走离线兜底，
-    // 所以要把「现在有没有网」实时记在 globalData.netOk 里给页面用。
-    // ----------------------------------------------------------
     wx.getNetworkType({
       success: (r) => { this.globalData.netOk = r.networkType !== "none"; }
-      //|==>启动时先查一次当前网络类型；networkType 为 "none" 表示没网
     });
     wx.onNetworkStatusChange((r) => {
-      //|==>注册一个「监听器」：以后网络状态一变（比如进了电梯断网），
-      //    微信会自动调用这个回调，把最新结果写回 netOk。
       this.globalData.netOk = !!r.isConnected;
-      //|==>!!r.isConnected 是把值强制转成 true/false，避免存进 undefined。
     });
 
-    // ==========================================================
-    // 2.3 云开发初始化
-    // 「云开发」是微信提供的后端服务（数据库、云函数、存储）。
-    // 本项目用它来：① 在云端安全地调用大模型（密钥不放在小程序里）
-    //               ② 存景点讲解的语音文件。
-    // 只有配置文件里开了云开发、且当前微信基础库支持云能力时才初始化。
-    // ==========================================================
     if (config.useCloud && wx.cloud) {
       try {
         wx.cloud.init({ env: config.cloudEnv || undefined, traceUser: true });
-        //|==>env 指定云环境 ID；没配就传 undefined，让微信用默认环境。
-        //    traceUser: true 会在云开发控制台记录是哪个用户触发的调用，方便排查。
       } catch (e) {
-        // 初始化失败也不用慌：后面的路线规划代码检测到云不可用，
-        // 会自动降级走本地兜底算法（见 utils/agent.js）。
       }
     }
 
-    // ==========================================================
-    // 2.4 从本地缓存恢复上次的路线
-    // 用户退出小程序再进来时，之前规划好的路线不应该丢。
-    // 规划结果会被写入本地缓存（key 叫 "active_route"），
-    // 这里冷启动时把它读回来，恢复到 globalData.route。
-    // ==========================================================
     try {
-      const saved = wx.getStorageSync("active_route"); // 同步读缓存，没存过会返回空字符串
-      if (saved && Array.isArray(saved.days) && saved.days.length) { // 必须是数组 days 且非空才认为是有效路线
+      const saved = wx.getStorageSync("active_route");
+      if (saved && Array.isArray(saved.days) && saved.days.length) {
         this.globalData.route = saved;
       }
     } catch (e) {
-      // 缓存读取失败（极少发生）就忽略，相当于没有历史路线
     }
   }
 });

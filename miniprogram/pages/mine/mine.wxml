@@ -24,7 +24,9 @@
   </view>
   <view class="cfg-row">
     <text class="cfg-k">密钥</text>
-    <input class="cfg-in" value="{{llm.apiKey}}" data-k="apiKey" bindinput="onLlmInput" password placeholder="你的 API Key" />
+    <input wx:if="{{!maskLlm}}" class="cfg-in" type="text" value="{{llm.apiKey}}" data-k="apiKey" bindinput="onLlmInput" placeholder="你的 API Key（可粘贴）" />
+    <view wx:else class="cfg-in cfg-masked">{{llm.apiKey ? '••••••••••••' : '未填写'}}</view>
+    <text class="cfg-eye" data-k="llm" catchtap="toggleMask">{{maskLlm ? '显示' : '隐藏'}}</text>
   </view>
   <view class="cfg-row">
     <text class="cfg-k">模型</text>
@@ -41,7 +43,9 @@
   <view class="cfg-tip">填你自己的阿里云百炼 API Key，沿路新景的朕述音频就用它生成（cosyvoice-v3.5-flash）；密钥只存在你这台手机，不上传。音色 ID 可不填——留空会自动复刻现有讲解音色。</view>
   <view class="cfg-row">
     <text class="cfg-k">密钥</text>
-    <input class="cfg-in" value="{{tts.apiKey}}" data-k="apiKey" bindinput="onTtsInput" password placeholder="百炼 API Key（sk- 开头）" />
+    <input wx:if="{{!maskTts}}" class="cfg-in" type="text" value="{{tts.apiKey}}" data-k="apiKey" bindinput="onTtsInput" placeholder="百炼 API Key（sk- 开头，可粘贴）" />
+    <view wx:else class="cfg-in cfg-masked">{{tts.apiKey ? '••••••••••••' : '未填写'}}</view>
+    <text class="cfg-eye" data-k="tts" catchtap="toggleMask">{{maskTts ? '显示' : '隐藏'}}</text>
   </view>
   <view class="cfg-row">
     <text class="cfg-k">音色</text>

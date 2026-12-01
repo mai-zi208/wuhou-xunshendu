@@ -11,7 +11,8 @@
     <view class="p-link" bindtap="openPrivacy">查看《用户隐私保护指引》全文 ›</view>
     <view class="p-btns">
       <view class="p-deny" bindtap="deny">暂不同意</view>
-      <view class="p-agree" bindtap="agree">同意并继续</view>
+      <button id="privacy-agree-btn" class="p-agree" open-type="agreePrivacyAuthorization"
+        bindagreeprivacyauthorization="onAgreeTap">同意并继续</button>
     </view>
   </view>
 </view>

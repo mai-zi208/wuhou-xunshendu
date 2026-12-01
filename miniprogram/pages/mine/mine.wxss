@@ -37,6 +37,11 @@
 .cfg-row:first-of-type { border-top: 0; }
 .cfg-k { flex: 0 0 88rpx; font-size: 24rpx; color: rgba(28, 26, 23, 0.45); }
 .cfg-in { flex: 1; font-size: 24rpx; color: var(--ink); }
+.cfg-masked { padding: 12rpx 0; letter-spacing: 2rpx; color: rgba(28, 26, 23, 0.5); }
+.cfg-eye {
+  flex: 0 0 auto; margin-left: 16rpx; padding: 6rpx 16rpx; font-size: 22rpx;
+  color: var(--gold); border: 1rpx solid rgba(184, 134, 43, 0.35); border-radius: 999rpx;
+}
 .cfg-btns { display: flex; margin-top: 18rpx; }
 .cfg-save {
   flex: 1; text-align: center; background: var(--ink); color: var(--paper);

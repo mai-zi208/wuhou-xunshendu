@@ -1,17 +1,9 @@
 /**
- * ============================================================
- * heritage.js —— 洛阳风物志（25 条非遗/典故/镇馆之宝/民俗）
- * ============================================================
- * 【内容】WH-001~WH-025 风物条目，按「是什么—怎么来的—为什么重要」
- *         组织，与景点数据互补，可作讲解词与研学底稿。
- * 【字段】meta 说明；items[] 单条含 id(WH-xxx)、category 类别、
- *         title/subtitle 标题、era 年代、level 非遗级别、
- *         summary/detail 概述与详解、quote/quote_source 引文出处、
- *         tags[] 标签、related[] 关联景点 id、script「朕说」台词。
- * 【谁在用】pages/index、pages/heritage。
+ * heritage.js —— 洛阳风物志（WH-001~025：非遗技艺/河洛典故/镇馆之宝/风物民俗）。
+ * 字段：meta；items[] 单条含 id/category/title/era/level/summary/detail/quote/tags[]/related[]/script。
+ * 用途：pages/index、pages/heritage（与景点数据互补）。
  */
-// 洛阳风物志：非遗技艺、河洛典故、镇馆之宝与风物民俗。
-// 面向“值得了解”的内容，与景点数据互补；引文凡属概括者已在 quote_source 注明。
+
 module.exports = {
   "meta": {
     "title": "洛阳风物志",

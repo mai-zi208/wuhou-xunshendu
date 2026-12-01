@@ -1,18 +1,15 @@
 /**
- * tts.js —— 沿路新景「朕述音频」生成（阿里云百炼 CosyVoice v3.5-flash）
- *
- * 链路：复刻音色 → 合成 mp3 → 落存（云存储优先，失败降级本机临时链接）。
- * 注意：cosyvoice-v3.5-flash 不支持系统音色，voice 必须是复刻/设计出的音色 ID，
- *       因此这里自动拿一段现有朕述音频当样本复刻，结果缓存本机复用。
- * 密钥：用户在「我的 → 语音合成」自填百炼 API Key，只存本机缓存。
+ * tts.js —— 沿路新景「朕述音频」生成（阿里云百炼 CosyVoice v3.5-flash）：复刻音色 → 合成 mp3 → 落存。
+ * v3.5-flash 不支持系统音色，自动拿一段现有朕述音频当样本复刻，结果缓存本机复用；密钥用户自填、只存本机。
+ * 百炼返回的音频链接约 24h 失效；生成结果优先落云存储 fileID，失败降级本机临时链接。
  */
 const config = require("./config");
 const wztData = require("../data/stories-wzt");
 
-const VOICE_KEY = "wzt_tts_voice"; // 复刻音色缓存 { voiceId, model, at }
-const AUDIO_KEY = "wzt_tts_audio"; // 故事id → { fileID } 或 { url, exp }
+const VOICE_KEY = "wzt_tts_voice";
+const AUDIO_KEY = "wzt_tts_audio";
 
-const AUDIO_TTL = 23 * 60 * 60 * 1000; // 官方链接 24h 失效，留 1h 余量
+const AUDIO_TTL = 23 * 60 * 60 * 1000;
 
 function readAudioMap() {
   try {
@@ -40,7 +37,6 @@ function writeVoice(v) {
   try { wx.setStorageSync(VOICE_KEY, v); } catch (e) {}
 }
 
-// 配音脚本里的 [short pause] 等语气标签是给人工配音看的，TTS 不认，先删掉
 function cleanText(t) {
   return String(t || "")
     .replace(/\[[^\]]*\]/g, "")
@@ -65,7 +61,6 @@ function post(url, apiKey, body, timeout, cb) {
     data: body,
     success(res) {
       const d = res.data || {};
-      // 百炼出错时返回 { code, message }，直接透出 message 给用户看
       if (res.statusCode !== 200 || d.code) {
         return cb(new Error(d.message || "HTTP " + res.statusCode));
       }
@@ -75,7 +70,6 @@ function post(url, apiKey, body, timeout, cb) {
   });
 }
 
-// 取一段内置朕述音频的公网临时链接当复刻样本（百炼服务端自行下载，无需先存到手机）
 function sampleTempUrl(cb) {
   if (!config.useCloud || !wx.cloud || !wx.cloud.callFunction) {
     return cb(new Error("云开发不可用，无法自动复刻音色"));
@@ -94,7 +88,6 @@ function sampleTempUrl(cb) {
   });
 }
 
-// 音色解析优先级：用户手填 > 本机缓存 > 自动复刻
 function ensureVoice(cb) {
   const cfg = config.ttsConfig();
   if (!cfg) return cb(new Error("未配置语音密钥"));
@@ -134,7 +127,6 @@ function synth(apiKey, voiceId, text, cb) {
   });
 }
 
-// 云存储 fileID 可被 InnerAudioContext 直接播放，无需再换临时链接
 function persist(storyId, url, expiresAt, cb) {
   const done = (rec) => {
     const m = readAudioMap();
@@ -161,7 +153,6 @@ function persist(storyId, url, expiresAt, cb) {
   });
 }
 
-// voice.js 播放前先查这里：有记录就直接用，跳过换链接
 function audioOf(id) {
   const rec = readAudioMap()[id];
   if (!rec) return "";

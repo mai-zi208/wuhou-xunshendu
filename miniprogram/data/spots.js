@@ -1,21 +1,11 @@
 /**
- * ============================================================
- * spots.js —— 景点基础数据（42 处洛阳景点档案）
- * ============================================================
- * 【内容】LY-001~LY-042 共 42 处景点的类别、简介、历史、亮点、
- *         游览信息、贴士、周边与出处；坐标另存 utils/coords.js。
- * 【字段】meta 数据集说明；spots[] 景点数组，单条含 id(LY-xxx)、name、
- *         category 类别、district 区县、era 年代、must_see 是否必去、
- *         summary/history 简介与历史、highlights[] 亮点、
- *         visit{ticket 门票/hours 开放时间/suggested_duration 建议时长/
- *         transport 交通}、tips[] 贴士、nearby[] 周边、sources[] 出处。
- * 【谁在用】utils/spatial.js、utils/agent.js、utils/tour.js，
- *         及 pages/index、map、spot、mine、heritage、food 等页面。
+ * spots.js —— 景点基础数据（42 处洛阳景点档案，LY-001~042；坐标不在本文件，另存 utils/coords.js GCJ-02）。
+ * 字段：meta；spots[] 单条含 id/name/category/district/era/must_see/summary/history/highlights[]/visit/tips[]/nearby[]/sources[]。
+ * 用途：utils/spatial.js、utils/agent.js、utils/tour.js，及 pages/index、map、spot、mine、heritage、food。
  */
-// 洛阳景点基础数据集：42 处（42 = LY-001 ~ LY-042），v1.1。
-// 字段契约：id / name / category / district / era / must_see / summary / history /
-//           highlights[] / visit{ticket,hours,suggested_duration,transport} / tips[] / nearby[] / sources[]。
-// 坐标不在本文件，统一放 utils/coords.js（GCJ-02）；门票与开放时间为 2026 年 11 月整理口径，出行前以官方公告为准。
+
+
+
 module.exports={
   "meta": {
     "title": "洛阳历史文化与自然人文景点数据集",

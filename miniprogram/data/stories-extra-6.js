@@ -1,15 +1,9 @@
 /**
- * ============================================================
- * stories-extra-6.js —— 掌故补充卷·六（自然山水 · LY-024~LY-026）
- * ============================================================
- * 【内容】老君山等自然山水景点（LY-024~LY-026）的故事增补，
- *         与第五卷同景点的故事按 id 合并展示。
- * 【字段】spots[] 按景点分组（id/name/stories[]），故事字段同
- *         stories-wzt.js；引文凡属概括者均在 quote_source 注明。
- * 【谁在用】仅被 data/stories-extra.js require 合并后供页面使用。
+ * stories-extra-6.js —— 掌故补充卷·六（自然山水，LY-024~026），与第五卷同景点故事按 id 合并展示。
+ * 字段：spots[] 按景点分组（id/name/stories[]），故事字段同 stories-wzt.js。
+ * 用途：仅被 data/stories-extra.js require 合并后供页面使用。
  */
-// 掌故补充卷·六：自然山水（LY-024 ~ LY-026）
-// 字段与主数据一致；引文凡属概括者，均在 quote_source 注明「据…概括」。
+
 module.exports = {
   "spots": [
     {

@@ -3,6 +3,9 @@ miniprogram/utils/config.local.js
 
 # 临时产物 / 调试截图 / POC 输出
 tools/tmp/
+diag-project/
+.showme/
+.trae-html-share-packages/
 
 # 依赖
 node_modules/

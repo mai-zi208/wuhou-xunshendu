@@ -20,4 +20,7 @@
 .p-agree {
   flex: 1.4; text-align: center; padding: 20rpx 0; border-radius: 20rpx;
   background: var(--peony); color: #fff; font-size: 26rpx; font-weight: 600;
+  line-height: 1.4; margin: 0;
 }
+/* button 自带边框与背景，需清掉才能与 .p-deny 对齐 */
+.p-agree::after { border: 0; }

@@ -1,15 +1,8 @@
 /**
- * ============================================================
- * food-extra.js —— 美食补充卷（FD-011 起 10 处新增美食）
- * ============================================================
- * 【内容】夜市等 10 处补充美食地点，每处附 2 段本店食话（FS-031 起），
- *         条目结构与字段与 food.js 完全一致。
- * 【字段】foods[] 单条字段同 food.js（id/name/type/dishes/coords/
- *         near/stories[] 等）。
- * 【谁在用】仅被 data/food.js 末尾 require 并 concat 进 foods，
- *         页面统一经 food.js 取用，不直接引用本文件。
+ * food-extra.js —— 美食补充卷（FD-011 起 10 处新增美食，每处 2 段本店食话）。
+ * 字段：foods[]，结构与 food.js 完全一致。
+ * 用途：仅被 data/food.js require 并 concat 进 foods，页面统一经 food.js 取用。
  */
-// 美食补充卷：10 处新增美食地点（每处 2 段本店食话，叠加上同类食话后不少于 12 段）
 module.exports = {
   "foods": [
     {

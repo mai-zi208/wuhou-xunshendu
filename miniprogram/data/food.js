@@ -1,20 +1,10 @@
 /**
- * ============================================================
- * food.js —— 美食基础数据（10 家代表餐饮 POI + 本店食话）
- * ============================================================
- * 【内容】水席/汤馆/面食/夜市/小吃五类共 10 处美食（FD-001~010），
- *         含坐标、招牌菜、人均、营业时间及内嵌食话；文件末尾会
- *         合并 food-extra.js 的 10 处补充美食。
- * 【字段】meta 说明；foods[] 单条含 id(FD-xxx)、name、type 类别、
- *         cuisine 菜系、must_eat 必吃、dishes[] 招牌菜、avg_price 人均、
- *         hours 营业时间、coords 坐标(GCJ-02)、near 最近景点 id、
- *         intro/history 介绍、highlights[]、tips[]、sources[]、
- *         stories[] 本店食话（FS-xxx，含 script「朕说」台词）。
- * 【谁在用】utils/agent.js、utils/tour.js，pages/index、map、mine、food。
+ * food.js —— 美食基础数据（10 家代表餐饮 POI FD-001~010 + 本店食话，坐标 GCJ-02）。
+ * 字段：meta；foods[] 单条含 id/name/type/cuisine/dishes/avg_price/hours/coords/near/stories[]（FS-xxx，含「朕说」script）。
+ * 文件末尾合并 food-extra.js 的 10 处补充美食；用途：utils/agent.js、utils/tour.js，pages/index、map、mine、food。
  */
-// 洛阳代表性餐饮 POI 与美食掌故。坐标为 GCJ-02，与 spots 同一坐标系。
-// 结构对齐景点数据：基础信息 + intro/history + highlights + tips + sources + stories。
-// 人均、营业时段为整理口径，出行前以店家公示为准；引文凡属概括者已在 quote_source 注明。
+
+
 module.exports = {
   "meta": {
     "title": "洛阳美食与饮食掌故",
