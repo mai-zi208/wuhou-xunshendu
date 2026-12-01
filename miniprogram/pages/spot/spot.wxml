@@ -36,7 +36,10 @@
         <view class="g-label">坊间传闻</view>
         <view class="ghead">
           <view class="g-title serif">{{item.title}}</view>
-          <text wx:if="{{!item.noAudio}}" class="pbtn {{playingId === item.id && voicePlaying ? 'on' : ''}}"
+          <!-- 沿路新景未配音：生成按钮 -->
+          <text wx:if="{{item.dyn && !item.hasGen}}" class="pbtn gbtn {{genMap[item.id] ? 'busy' : ''}}"
+            data-id="{{item.id}}" catchtap="genStory">{{genMap[item.id] ? '…' : '✦'}}</text>
+          <text wx:elif="{{!item.noAudio}}" class="pbtn {{playingId === item.id && voicePlaying ? 'on' : ''}}"
             data-id="{{item.id}}" catchtap="playStory">{{playingId === item.id && voicePlaying ? '❚❚' : '▶'}}</text>
         </view>
         <view class="g-body serif">{{item.script || item.summary}}</view>
@@ -47,7 +50,9 @@
           <text class="zt serif">{{item.title}}</text>
           <view class="zright">
             <text class="badge {{item.cls}}">{{item.source_type}} · {{item.reliability}}</text>
-            <text class="pbtn {{playingId === item.id && voicePlaying ? 'on' : ''}}"
+            <text wx:if="{{item.dyn && !item.hasGen}}" class="pbtn gbtn {{genMap[item.id] ? 'busy' : ''}}"
+            data-id="{{item.id}}" catchtap="genStory">{{genMap[item.id] ? '…' : '✦'}}</text>
+            <text wx:elif="{{!item.noAudio}}" class="pbtn {{playingId === item.id && voicePlaying ? 'on' : ''}}"
             data-id="{{item.id}}" catchtap="playStory">{{playingId === item.id && voicePlaying ? '❚❚' : '▶'}}</text>
           </view>
         </view>
@@ -128,6 +133,8 @@
   <view class="bar-space"></view>
   <view class="bar">
     <view wx:if="{{hasAudio}}" class="btn ghost audio {{voicePlaying ? 'on' : ''}}" bindtap="toggleVoice">{{voicePlaying ? '❚❚ 暂停' : '朕述音频'}}</view>
+    <!-- 一键生成沿路新景配音 -->
+    <view wx:if="{{canGen}}" class="btn ghost audio gen {{genBusy ? 'busy' : ''}}" bindtap="genAll">{{genBusy ? '生成中 ' + genDone + '/' + genTotal : '✦ 生成音频'}}</view>
     <view class="btn ghost nav {{prevNode ? '' : 'off'}}" bindtap="goPrev">上一个</view>
     <view class="btn pri nav {{nextNode ? '' : 'off'}}" bindtap="goNext">下一个</view>
   </view>

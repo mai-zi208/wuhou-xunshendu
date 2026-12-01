@@ -214,3 +214,11 @@
 }
 .note-acts .na.ghost { background: var(--paper2); color: var(--ink2); margin-right: 16rpx; }
 .note-acts .na.pri { background: var(--ink); color: var(--paper); }
+
+/* 沿路新景音频生成按钮 */
+.gbtn {
+  color: var(--gold); border: 1rpx dashed var(--gold); background: transparent;
+}
+.gbtn.busy { color: rgba(184, 134, 43, 0.5); border-style: solid; }
+.bar .btn.audio.gen { color: var(--gold); border-color: var(--gold); }
+.bar .btn.audio.gen.busy { opacity: 0.6; }

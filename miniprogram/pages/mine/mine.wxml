@@ -36,5 +36,22 @@
   </view>
 </view>
 
+<view class="sec serif">语音合成<text class="more">{{ttsOn ? '已启用' : '未配置'}}</text></view>
+<view class="card">
+  <view class="cfg-tip">填你自己的阿里云百炼 API Key，沿路新景的朕述音频就用它生成（cosyvoice-v3.5-flash）；密钥只存在你这台手机，不上传。音色 ID 可不填——留空会自动复刻现有讲解音色。</view>
+  <view class="cfg-row">
+    <text class="cfg-k">密钥</text>
+    <input class="cfg-in" value="{{tts.apiKey}}" data-k="apiKey" bindinput="onTtsInput" password placeholder="百炼 API Key（sk- 开头）" />
+  </view>
+  <view class="cfg-row">
+    <text class="cfg-k">音色</text>
+    <input class="cfg-in" value="{{tts.voiceId}}" data-k="voiceId" bindinput="onTtsInput" placeholder="选填：复刻/设计好的音色 ID" />
+  </view>
+  <view class="cfg-btns">
+    <view class="cfg-save" bindtap="saveTts">保存</view>
+    <view class="cfg-clear" bindtap="clearTts">清除</view>
+  </view>
+</view>
+
 <view style="height:calc(160rpx + var(--safe-bottom))"></view>
 <privacy />

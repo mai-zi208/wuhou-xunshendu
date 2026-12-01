@@ -1,3 +1,12 @@
+/**
+ * ============================================================
+ * food-stories-3.js —— 食话同类卷·三（小吃 12 段）
+ * ============================================================
+ * 【内容】FG-049~FG-060，同类美食共用的类别食话库。
+ * 【字段】groups 下按类别分数组；单条含 id/title/source_type/
+ *         reliability/date/theme/summary/detail/quote/script 等。
+ * 【谁在用】仅被 data/food-stories.js require 合并，页面不直接用。
+ */
 // 洛阳食话·同类卷（三）：小吃 12 段
 module.exports = {
   "groups": {

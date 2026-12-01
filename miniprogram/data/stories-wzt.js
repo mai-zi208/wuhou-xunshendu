@@ -1,3 +1,15 @@
+/**
+ * ============================================================
+ * stories-wzt.js —— 武则天故事卷（7 处景点 · 37 条故事）
+ * ============================================================
+ * 【内容】与武则天有可靠关联的 7 处景点（明堂天堂、应天门、龙门
+ *         石窟等）的故事集，同一事件多版本并列、不强行统一。
+ * 【字段】meta 含可信度分级（高/中高/中/低）与史料出处；spots[]
+ *         按景点分组，单条故事含 id/title/source_type/reliability/
+ *         date/theme/summary/detail/quote/quote_source/tags[]/
+ *         script（「朕说」第一人称台词，与 dub/ 配音逐字一致）。
+ * 【谁在用】utils/agent.js，pages/index、map、spot（按 spot.id 合并）。
+ */
 // 武则天卷：7 处与武则天有可靠关联的景点、37 条故事。
 // 字段：id / title / source_type / reliability / date / theme / summary / detail / quote / quote_source / tags[] / script。
 // script 为「朕说」第一人称台词（128—190 字），与 dub/ 配音脚本正文逐字一致。
